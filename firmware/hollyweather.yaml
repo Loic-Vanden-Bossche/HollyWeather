@@ -1,0 +1,39 @@
+esphome:
+  name: hollyweather
+  friendly_name: HollyWeather
+
+packages:
+  radar: !include ld2410c.yaml
+  ambiance: !include aht20-bmp280.yaml
+  lumiere: !include bh1750.yaml
+  niveau_sonore: !include microphone-i2s.yaml
+  gaz: !include sgp41.yaml
+
+esp32:
+  variant: esp32s3
+  flash_size: 16MB
+  framework:
+    type: esp-idf
+
+# Le connecteur COM passe par le convertisseur CH343 de la carte.
+logger:
+  hardware_uart: UART0
+  baud_rate: 115200
+
+i2c:
+  id: environmental_bus
+  sda: GPIO8
+  scl: GPIO9
+  scan: true
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  min_auth_mode: WPA2
+  on_connect:
+    - logger.log: "HollyWeather v1.1 - Wi-Fi connecte"
+
+ota:
+  - platform: esphome
+    encryption:
+      key: !secret ota_key

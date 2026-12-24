@@ -1,0 +1,1 @@
+image = "127.0.0.1:5297/hollyweather/dashboard@sha256:77898df56f2bcef6f77063d7c74a26716f70a78377ea5a7f11c99463e09487b4"

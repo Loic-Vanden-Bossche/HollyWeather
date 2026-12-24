@@ -1,0 +1,26 @@
+sensor:
+  - platform: sgp4x
+    i2c_id: environmental_bus
+    address: 0x59
+    update_interval: 15s
+    compensation:
+      temperature_source: ambient_temperature
+      humidity_source: ambient_humidity
+    voc_index:
+      name: Indice COV
+      state_topic: hollyweather/v1/measure/voc
+      retain: false
+      on_value:
+        - logger.log:
+            tag: qualite_air
+            format: "Indice COV = %.0f"
+            args: ['x']
+    nox_index:
+      name: Indice NOx
+      state_topic: hollyweather/v1/measure/nox
+      retain: false
+      on_value:
+        - logger.log:
+            tag: qualite_air
+            format: "Indice NOx = %.0f"
+            args: ['x']

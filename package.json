@@ -1,0 +1,31 @@
+{
+  "name": "hollyweather",
+  "private": true,
+  "packageManager": "yarn@4.19.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "dependenciesMeta": {
+    "@serialport/bindings-cpp": {
+      "built": true
+    },
+    "sharp": {
+      "built": true
+    }
+  },
+  "scripts": {
+    "dev": "yarn workspace @hollyweather/shared build && yarn workspaces foreach -Api -j unlimited --exclude hollyweather run dev",
+    "build": "yarn workspaces foreach -Apt --exclude hollyweather run build",
+    "start": "yarn workspace @hollyweather/backend start",
+    "test": "yarn workspace @hollyweather/shared build && yarn workspace @hollyweather/backend build && yarn workspace @hollyweather/backend test",
+    "typecheck": "yarn workspace @hollyweather/shared build && yarn workspaces foreach -Ap --exclude hollyweather run typecheck",
+    "format": "prettier --write apps/frontend/app apps/frontend/src apps/backend/src packages/shared/src"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.3"
+  }
+}

@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="558" viewBox="0 0 900 558" role="img" aria-labelledby="title description">
+  <title id="title">Raccordement de SDA et SCL sur la nappe de l’ALPSTUGA</title>
+  <desc id="description">Le deuxième fil gris porte SDA et le troisième porte SCL. Les deux zones à dénuder sont décalées. Chaque conducteur d’origine reste continu entre les deux connecteurs.</desc>
+  <style>
+    text { font-family: "Segoe UI", Arial, sans-serif; fill: #172534; }
+    .title { font-size: 30px; font-weight: 700; }
+    .label { font-size: 19px; font-weight: 600; }
+    .note { font-size: 17px; fill: #3a4b5c; }
+    .wire { stroke: #667987; stroke-width: 9px; stroke-linecap: round; fill: none; }
+    .copper { stroke: #a44f18; stroke-width: 4px; stroke-linecap: round; }
+    .new-wire { stroke: #146ca0; stroke-width: 8px; stroke-linecap: round; fill: none; }
+  </style>
+
+  <rect width="900" height="558" rx="18" fill="#ffffff" />
+  <text class="title" x="36" y="51">Repiquer SDA et SCL sur la nappe IKEA</text>
+  <text class="note" x="36" y="81">Nappe vue à plat, liseré rouge en haut</text>
+
+  <rect x="250" y="106" width="620" height="225" rx="14" fill="#f1f5f8" />
+  <text class="note" x="276" y="130">Carte IKEA</text>
+  <text class="note" x="843" y="130" text-anchor="end">Capteur SEN63C</text>
+
+  <text class="label" x="36" y="163">Liseré rouge</text>
+  <path class="wire" d="M278 157 H842" />
+  <path d="M278 154 H842" stroke="#b72335" stroke-width="4" stroke-linecap="round" />
+
+  <text class="label" x="36" y="193">1ᵉʳ gris · GND</text>
+  <path class="wire" d="M278 187 H842" />
+
+  <text class="label" x="36" y="223">2ᵉ gris · SDA → GPIO11</text>
+  <path class="wire" d="M278 217 H488 M512 217 H842" />
+  <path class="copper" d="M488 217 H512" />
+  <rect x="478" y="204" width="44" height="26" rx="5" fill="none" stroke="#146ca0" stroke-width="2" />
+
+  <text class="label" x="36" y="253">3ᵉ gris · SCL → GPIO12</text>
+  <path class="wire" d="M278 247 H633 M657 247 H842" />
+  <path class="copper" d="M633 247 H657" />
+  <rect x="623" y="234" width="44" height="26" rx="5" fill="none" stroke="#146ca0" stroke-width="2" />
+
+  <text class="label" x="36" y="283">4ᵉ gris</text>
+  <path class="wire" d="M278 277 H842" />
+
+  <text class="label" x="36" y="313">5ᵉ gris</text>
+  <path class="wire" d="M278 307 H842" />
+
+  <text class="title" x="36" y="390">Détail d’un raccord en T</text>
+  <text class="note" x="36" y="419">Le cuivre du fil gris reste continu.</text>
+  <text class="note" x="36" y="445">Dénude seulement la petite zone du raccord.</text>
+
+  <text class="note" x="440" y="416">Fil gris de la nappe</text>
+  <path class="wire" d="M442 444 H580 M620 444 H844" />
+  <path class="copper" d="M580 444 H620" />
+  <path class="new-wire" d="M600 461 V509 H842" />
+  <path class="copper" d="M600 444 V461" />
+  <circle cx="600" cy="444" r="6" fill="#a44f18" />
+  <text class="note" x="842" y="539" text-anchor="end">Fil ajouté vers l’ESP32</text>
+</svg>

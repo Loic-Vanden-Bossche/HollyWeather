@@ -1,0 +1,574 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1700" height="1352" viewBox="0 0 1700 1352" xml:lang="fr" role="img" aria-labelledby="titre description">
+  <title id="titre">HollyWeather — schéma de câblage</title>
+  <desc id="description">Carte ESP32-S3, bus I²C partagé GPIO8 et GPIO9 en 3,3 V, microphone I²S sur GPIO4, GPIO5 et GPIO6, radar UART sur GPIO17 et GPIO18, et écoute passive de l’ALPSTUGA sur GPIO11 et GPIO12. Les rails 3V3, 5Vin et GND sont indiqués séparément. La disposition est fonctionnelle et ne représente pas l’ordre physique des broches.</desc>
+  <defs>
+    <linearGradient id="background" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#0b1821" />
+      <stop offset="1" stop-color="#0b131b" />
+    </linearGradient>
+    <radialGradient id="bloom" cx="18%" cy="17%" r="80%">
+      <stop stop-color="#21463f" stop-opacity=".58" />
+      <stop offset=".62" stop-color="#132831" stop-opacity=".33" />
+      <stop offset="1" stop-color="#0a131a" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="panel" x2="1" y2="1">
+      <stop stop-color="#192b34" />
+      <stop offset="1" stop-color="#13212a" />
+    </linearGradient>
+    <linearGradient id="left" x2="1" y2="1">
+      <stop stop-color="#183331" />
+      <stop offset=".72" stop-color="#13232b" />
+      <stop offset="1" stop-color="#14242c" />
+    </linearGradient>
+    <linearGradient id="pcb" x2="1" y2="1">
+      <stop stop-color="#286751" />
+      <stop offset=".52" stop-color="#16423a" />
+      <stop offset="1" stop-color="#132d29" />
+    </linearGradient>
+    <linearGradient id="shield" x2="1" y2="1">
+      <stop stop-color="#e0e1c8" />
+      <stop offset=".32" stop-color="#b9c8b3" />
+      <stop offset="1" stop-color="#819e92" />
+    </linearGradient>
+    <linearGradient id="socket" x2="1" y2="1">
+      <stop stop-color="#c5dac9" />
+      <stop offset="1" stop-color="#6f9191" />
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" stroke="#719eab" stroke-opacity=".095" fill="none" />
+      <circle cx="0" cy="0" r="1.45" fill="#849f9f" fill-opacity=".21" />
+    </pattern>
+    <filter id="shadow" x="-35%" y="-15%" width="170%" height="135%">
+      <feDropShadow dx="0" dy="12" stdDeviation="13" flood-color="#020709" flood-opacity=".56" />
+    </filter>
+    <path id="wind" d="M5 10h13a3 3 0 1 0-3-3M3 15h18a3 3 0 1 1-3 3M5 20h6" stroke="currentColor" fill="none" stroke-width="2.1" stroke-linecap="round" />
+    <path id="wifi" d="M2 9a16 16 0 0 1 22 0M5.5 13a11 11 0 0 1 15 0M9 17a6 6 0 0 1 8 0M13 21h.02" stroke="currentColor" fill="none" stroke-width="2.15" stroke-linecap="round" />
+    <path id="chip" d="M6 6h12v12H6zM9 9h6v6H9zM3 8h3m-3 4h3m-3 4h3m12-8h3m-3 4h3m-3 4h3M8 3v3m4-3v3m4-3v3M8 18v3m4-3v3m4-3v3" stroke="currentColor" fill="none" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" />
+    <path id="layers" d="M2 7.5 12 3l10 4.5-10 4.5L2 7.5ZM2 12l10 4.5L22 12M2 16.5l10 4.5 10-4.5" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" />
+    <path id="audio" d="M2 10v4m4-7v10m4-14v18m4-15v12m4-9v6m4-4v2" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" />
+    <path id="radar" d="M21 12a9 9 0 1 1-9-9m5 9a5 5 0 1 1-5-5m0 5 9-9m-8 9h-.02" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" />
+    <path id="air" d="M4 13c-2-2 .2-5 3.1-4.6C8.5 3.6 15.7 3.6 17 9c5.1-.6 6.7 6.1 2.4 8.3H5M3 17h7m-6 4h10" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+    <path id="power" d="m13 2-9 12h7l-1 8 10-12h-7l1-8Z" stroke="currentColor" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+  </defs>
+  <style>
+text{font-family:"Segoe UI","Helvetica Neue",Arial,sans-serif;fill:#edf5f6}
+.hero{font-size:64px;font-weight:690;letter-spacing:-3px}
+.brand{font-size:23px;font-weight:720;letter-spacing:-.6px}
+.subtitle{font-size:21px;fill:#afc3cf;letter-spacing:.08px}
+.cardTitle{font-size:25px;font-weight:675;letter-spacing:-.48px}
+.eyebrow,.tableHead{font-size:12px;font-weight:720;letter-spacing:1.55px}
+.tableHead{fill:#94a9b5}
+.body{font-size:17px}
+.muted,.small{font-size:15px;fill:#b5c5ce}
+.tiny{font-size:13px;fill:#aebfc8}
+.foot{font-size:14px;fill:#aebfc8}
+.mono,.port,.smallcode,.wireLabel,.net,.pinname,.engrave,.engraveSmall,.engraveTiny,.silk,.pinRole{font-family:"Cascadia Mono",Consolas,"Liberation Mono",monospace}
+.mono{font-size:16px;fill:#b4cfce}
+.port,.pinname{font-size:16px;font-weight:700}
+.pinRole{font-size:11px;fill:#a9bac5}
+.smallcode{font-size:13px;font-weight:700}
+.wireLabel{font-size:13px;font-weight:700}
+.net{font-size:14px;font-weight:700}
+.tabname{font-size:16px;font-weight:640}
+.engrave,.engraveSmall,.engraveTiny{fill:#2c4a48;font-weight:750}
+.engrave{font-size:16px}
+.engraveSmall{font-size:13px}
+.engraveTiny{font-size:8px;letter-spacing:.8px}
+.silk{font-size:9px;fill:#d6e5c7;letter-spacing:1px}
+</style>
+  <rect x="0" y="0" width="1700" height="1352" rx="0" fill="url(#background)" stroke="none" />
+  <rect x="0" y="0" width="1700" height="1352" rx="0" fill="url(#bloom)" stroke="none" />
+  <rect x="0" y="0" width="1700" height="1352" rx="0" fill="url(#grid)" stroke="none" />
+  <g aria-label="HollyWeather">
+    <rect x="62" y="41" width="42" height="42" rx="12" fill="#102d2b" stroke="#27504a" />
+    <g transform="translate(70 49)" color="#60edc0">
+      <use href="#wind" />
+    </g>
+    <text x="118" y="69" class="brand">HollyWeather</text>
+    <text x="60" y="139" class="hero">Schéma de câblage</text>
+    <text x="63" y="169" class="subtitle">Station intérieure  /  ESP32-S3 et capteurs</text>
+    <rect x="1241" y="61" width="395" height="93" rx="19" fill="#101e27" stroke="#293e49" />
+    <g transform="translate(1268 82)" color="#60edc0">
+      <use href="#wifi" />
+    </g>
+    <text x="1310" y="98" class="cardTitle">Wi-Fi · MQTT</text>
+    <text x="1311" y="126" class="mono">hollyweather.chbrx.com</text>
+  </g>
+  <g aria-label="Carte et broches">
+    <rect x="62" y="200" width="423" height="896" rx="24" fill="url(#left)" stroke="#355152" />
+    <rect x="83" y="221" width="47" height="47" rx="13" fill="#60edc0" stroke="none" fill-opacity=".11" />
+    <g transform="translate(95 233)" color="#60edc0">
+      <use href="#chip" />
+    </g>
+    <text x="148" y="246" class="cardTitle">ESP32-S3</text>
+    <text x="149" y="269" class="muted">N16R8 · ESPHome</text>
+    <path d="M325 260V1068" fill="none" stroke="#305053" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" opacity=".75" />
+    <text x="104" y="321" class="eyebrow" style="fill:#60edc0">CARTE DE LA STATION</text>
+    <text x="104" y="346" class="small">Suivre les repères de la carte.</text>
+    <g aria-label="Illustration de la carte ESP32-S3">
+      <rect x="103" y="377" width="197" height="440" rx="22" fill="url(#pcb)" stroke="#4c786d" stroke-width="1.5" filter="url(#shadow)" />
+      <rect x="114" y="390" width="175" height="412" rx="16" fill="none" stroke="#95e3bb" stroke-opacity=".24" />
+      <g opacity=".45">
+        <path d="M116 483H141V520H151 M116 570H134V614H171V662 M286 490H257V536H250 M288 600H263V638H239 M116 733H135V696H168 M280 738H252V721H235" fill="none" stroke="#78bf9f" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="M131 534V560H154 M281 570H268V582H252 M132 664H150V685H166 M272 697H250V676H239" fill="none" stroke="#cba46c" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+      </g>
+      <rect x="145" y="397" width="114" height="182" rx="7" fill="#162326" stroke="#669388" stroke-opacity=".64" />
+      <rect x="151" y="402" width="102" height="51" rx="3" fill="#111918" stroke="#63746b" />
+      <path d="M160 434V412H172V437H183V412H195V437H207V412H219V437H230V412H241V437" fill="none" stroke="#9f8c56" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity=".78" />
+      <rect x="151" y="452" width="102" height="122" rx="5" fill="url(#shield)" stroke="#cdd2b8" />
+      <rect x="156" y="457" width="92" height="111" rx="3" fill="none" stroke="#1d302d" stroke-opacity=".44" />
+      <text x="202" y="486" class="engraveTiny" text-anchor="middle">ESPRESSIF</text>
+      <text x="202" y="512" class="engrave" text-anchor="middle">ESP32-S3</text>
+      <text x="202" y="535" class="engraveSmall" text-anchor="middle">N16R8</text>
+      <path d="M164 548H240" fill="none" stroke="#3d655c" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" opacity=".6" />
+      <text x="202" y="561" class="engraveTiny" text-anchor="middle">WI-FI / BLE</text>
+      <rect x="174" y="602" width="56" height="48" rx="6" fill="#10191c" stroke="#568176" />
+      <text x="202" y="630" class="silk" text-anchor="middle">CH343</text>
+      <rect x="176" y="679" width="49" height="26" rx="5" fill="#293e32" stroke="#568176" />
+      <circle cx="151" cy="676" r="4" fill="#92facf" stroke="none" stroke-width="1" />
+      <text x="202" y="750" class="silk" text-anchor="middle">YD-ESP32-S3</text>
+      <rect x="141" y="769" width="51" height="42" rx="6" fill="url(#socket)" stroke="#b6c8c0" />
+      <rect x="212" y="769" width="51" height="42" rx="6" fill="url(#socket)" stroke="#b6c8c0" />
+      <rect x="146" y="791" width="41" height="12" rx="5" fill="#141c21" stroke="#b9c9b9" />
+      <rect x="217" y="791" width="41" height="12" rx="5" fill="#141c21" stroke="#b9c9b9" />
+    </g>
+    <rect x="111" y="411" width="8" height="9" rx="2" fill="#b7a16b" stroke="#d8ca96" stroke-opacity=".65" />
+    <circle cx="115" cy="415.4" r="1.9" fill="#243328" stroke="none" stroke-width="1" />
+    <rect x="283" y="411" width="8" height="9" rx="2" fill="#b7a16b" stroke="#d8ca96" stroke-opacity=".65" />
+    <circle cx="287" cy="415.4" r="1.9" fill="#243328" stroke="none" stroke-width="1" />
+    <rect x="111" y="428" width="8" height="9" rx="2" fill="#b7a16b" stroke="#d8ca96" stroke-opacity=".65" />
+    <circle cx="115" cy="432.4" r="1.9" fill="#243328" stroke="none" stroke-width="1" />
+    <rect x="283" y="428" width="8" height="9" rx="2" fill="#b7a16b" stroke="#d8ca96" stroke-opacity=".65" />
+    <circle cx="287" cy="432.4" r="1.9" fill="#243328" stroke="none" stroke-width="1" />
+    <rect x="111" y="445" width="8" height="9" rx="2" fill="#b7a16b" stroke="#d8ca96" stroke-opacity=".65" />
+    <circle cx="115" cy="449.4" r="1.9" fill="#243328" stroke="none" stroke-width="1" />
+    <rect x="283" y="445" width="8" height="9" rx="2" fill="#b7a16b" stroke="#d8ca96" stroke-opacity=".65" />
+    <circle cx="287" cy="449.4" r="1.9" fill="#243328" stroke="none" stroke-width="1" />
+    <rect x="111" y="462" width="8" height="9" rx="2" fill="#b7a16b" stroke="#d8ca96" stroke-opacity=".65" />
+    <circle cx="115" cy="466.4" r="1.9" fill="#243328" stroke="none" stroke-width="1" />
+    <rect x="283" y="462" width="8" height="9" rx="2" fill="#b7a16b" stroke="#d8ca96" stroke-opacity=".65" />
+    <circle cx="287" cy="466.4" r="1.9" fill="#243328" stroke="none" stroke-width="1" />
+    <rect x="111" y="479" width="8" height="9" rx="2" fill="#b7a16b" stroke="#d8ca96" stroke-opacity=".65" />
+    <circle cx="115" cy="483.4" r="1.9" fill="#243328" stroke="none" stroke-width="1" />
+    <rect x="283" y="479" width="8" height="9" rx="2" fill="#b7a16b" stroke="#d8ca96" stroke-opacity=".65" />
+    <circle cx="287" cy="483.4" r="1.9" fill="#243328" stroke="none" stroke-width="1" />
+    <rect x="111" y="496" width="8" height="9" rx="2" fill="#b7a16b" stroke="#d8ca96" stroke-opacity=".65" />
+    <circle cx="115" cy="500.4" r="1.9" fill="#243328" stroke="none" stroke-width="1" />
+    <rect x="283" y="496" width="8" height="9" rx="2" fill="#b7a16b" stroke="#d8ca96" stroke-opacity=".65" />
+    <circle cx="287" cy="500.4" r="1.9" fill="#243328" stroke="none" stroke-width="1" />
+    <rect x="111" y="513" width="8" height="9" rx="2" fill="#b7a16b" stroke="#d8ca96" stroke-opacity=".65" />
+    <circle cx="115" cy="517.4" r="1.9" fill="#243328" stroke="none" stroke-width="1" />
+    <rect x="283" y="513" width="8" height="9" rx="2" fill="#b7a16b" stroke="#d8ca96" stroke-opacity=".65" />
+    <circle cx="287" cy="517.4" r="1.9" fill="#243328" stroke="none" stroke-width="1" />
+    <rect x="111" y="530" width="8" height="9" rx="2" fill="#b7a16b" stroke="#d8ca96" stroke-opacity=".65" />
+    <circle cx="115" cy="534.4" r="1.9" fill="#243328" stroke="none" stroke-width="1" />
+    <rect x="283" y="530" width="8" height="9" rx="2" fill="#b7a16b" stroke="#d8ca96" stroke-opacity=".65" />
+    <circle cx="287" cy="534.4" r="1.9" fill="#243328" stroke="none" stroke-width="1" />
+    <rect x="111" y="547" width="8" height="9" rx="2" fill="#b7a16b" stroke="#d8ca96" stroke-opacity=".65" />
+    <circle cx="115" cy="551.4" r="1.9" fill="#243328" stroke="none" stroke-width="1" />
+    <rect x="283" y="547" width="8" height="9" rx="2" fill="#b7a16b" stroke="#d8ca96" stroke-opacity=".65" />
+    <circle cx="287" cy="551.4" r="1.9" fill="#243328" stroke="none" stroke-width="1" />
+    <rect x="111" y="564" width="8" height="9" rx="2" fill="#b7a16b" stroke="#d8ca96" stroke-opacity=".65" />
+    <circle cx="115" cy="568.4" r="1.9" fill="#243328" stroke="none" stroke-width="1" />
+    <rect x="283" y="564" width="8" height="9" rx="2" fill="#b7a16b" stroke="#d8ca96" stroke-opacity=".65" />
+    <circle cx="287" cy="568.4" r="1.9" fill="#243328" stroke="none" stroke-width="1" />
+    <rect x="111" y="581" width="8" height="9" rx="2" fill="#b7a16b" stroke="#d8ca96" stroke-opacity=".65" />
+    <circle cx="115" cy="585.4" r="1.9" fill="#243328" stroke="none" stroke-width="1" />
+    <rect x="283" y="581" width="8" height="9" rx="2" fill="#b7a16b" stroke="#d8ca96" stroke-opacity=".65" />
+    <circle cx="287" cy="585.4" r="1.9" fill="#243328" stroke="none" stroke-width="1" />
+    <rect x="111" y="598" width="8" height="9" rx="2" fill="#b7a16b" stroke="#d8ca96" stroke-opacity=".65" />
+    <circle cx="115" cy="602.4" r="1.9" fill="#243328" stroke="none" stroke-width="1" />
+    <rect x="283" y="598" width="8" height="9" rx="2" fill="#b7a16b" stroke="#d8ca96" stroke-opacity=".65" />
+    <circle cx="287" cy="602.4" r="1.9" fill="#243328" stroke="none" stroke-width="1" />
+    <rect x="111" y="615" width="8" height="9" rx="2" fill="#b7a16b" stroke="#d8ca96" stroke-opacity=".65" />
+    <circle cx="115" cy="619.4" r="1.9" fill="#243328" stroke="none" stroke-width="1" />
+    <rect x="283" y="615" width="8" height="9" rx="2" fill="#b7a16b" stroke="#d8ca96" stroke-opacity=".65" />
+    <circle cx="287" cy="619.4" r="1.9" fill="#243328" stroke="none" stroke-width="1" />
+    <rect x="111" y="632" width="8" height="9" rx="2" fill="#b7a16b" stroke="#d8ca96" stroke-opacity=".65" />
+    <circle cx="115" cy="636.4" r="1.9" fill="#243328" stroke="none" stroke-width="1" />
+    <rect x="283" y="632" width="8" height="9" rx="2" fill="#b7a16b" stroke="#d8ca96" stroke-opacity=".65" />
+    <circle cx="287" cy="636.4" r="1.9" fill="#243328" stroke="none" stroke-width="1" />
+    <rect x="111" y="649" width="8" height="9" rx="2" fill="#b7a16b" stroke="#d8ca96" stroke-opacity=".65" />
+    <circle cx="115" cy="653.4" r="1.9" fill="#243328" stroke="none" stroke-width="1" />
+    <rect x="283" y="649" width="8" height="9" rx="2" fill="#b7a16b" stroke="#d8ca96" stroke-opacity=".65" />
+    <circle cx="287" cy="653.4" r="1.9" fill="#243328" stroke="none" stroke-width="1" />
+    <rect x="111" y="666" width="8" height="9" rx="2" fill="#b7a16b" stroke="#d8ca96" stroke-opacity=".65" />
+    <circle cx="115" cy="670.4" r="1.9" fill="#243328" stroke="none" stroke-width="1" />
+    <rect x="283" y="666" width="8" height="9" rx="2" fill="#b7a16b" stroke="#d8ca96" stroke-opacity=".65" />
+    <circle cx="287" cy="670.4" r="1.9" fill="#243328" stroke="none" stroke-width="1" />
+    <rect x="111" y="683" width="8" height="9" rx="2" fill="#b7a16b" stroke="#d8ca96" stroke-opacity=".65" />
+    <circle cx="115" cy="687.4" r="1.9" fill="#243328" stroke="none" stroke-width="1" />
+    <rect x="283" y="683" width="8" height="9" rx="2" fill="#b7a16b" stroke="#d8ca96" stroke-opacity=".65" />
+    <circle cx="287" cy="687.4" r="1.9" fill="#243328" stroke="none" stroke-width="1" />
+    <rect x="111" y="700" width="8" height="9" rx="2" fill="#b7a16b" stroke="#d8ca96" stroke-opacity=".65" />
+    <circle cx="115" cy="704.4" r="1.9" fill="#243328" stroke="none" stroke-width="1" />
+    <rect x="283" y="700" width="8" height="9" rx="2" fill="#b7a16b" stroke="#d8ca96" stroke-opacity=".65" />
+    <circle cx="287" cy="704.4" r="1.9" fill="#243328" stroke="none" stroke-width="1" />
+    <rect x="111" y="717" width="8" height="9" rx="2" fill="#b7a16b" stroke="#d8ca96" stroke-opacity=".65" />
+    <circle cx="115" cy="721.4" r="1.9" fill="#243328" stroke="none" stroke-width="1" />
+    <rect x="283" y="717" width="8" height="9" rx="2" fill="#b7a16b" stroke="#d8ca96" stroke-opacity=".65" />
+    <circle cx="287" cy="721.4" r="1.9" fill="#243328" stroke="none" stroke-width="1" />
+    <rect x="111" y="734" width="8" height="9" rx="2" fill="#b7a16b" stroke="#d8ca96" stroke-opacity=".65" />
+    <circle cx="115" cy="738.4" r="1.9" fill="#243328" stroke="none" stroke-width="1" />
+    <rect x="283" y="734" width="8" height="9" rx="2" fill="#b7a16b" stroke="#d8ca96" stroke-opacity=".65" />
+    <circle cx="287" cy="738.4" r="1.9" fill="#243328" stroke="none" stroke-width="1" />
+    <rect x="111" y="751" width="8" height="9" rx="2" fill="#b7a16b" stroke="#d8ca96" stroke-opacity=".65" />
+    <circle cx="115" cy="755.4" r="1.9" fill="#243328" stroke="none" stroke-width="1" />
+    <rect x="283" y="751" width="8" height="9" rx="2" fill="#b7a16b" stroke="#d8ca96" stroke-opacity=".65" />
+    <circle cx="287" cy="755.4" r="1.9" fill="#243328" stroke="none" stroke-width="1" />
+    <rect x="178" y="597" width="3" height="5" rx="0" fill="#978e64" stroke="none" />
+    <rect x="178" y="650" width="3" height="5" rx="0" fill="#978e64" stroke="none" />
+    <rect x="185" y="597" width="3" height="5" rx="0" fill="#978e64" stroke="none" />
+    <rect x="185" y="650" width="3" height="5" rx="0" fill="#978e64" stroke="none" />
+    <rect x="192" y="597" width="3" height="5" rx="0" fill="#978e64" stroke="none" />
+    <rect x="192" y="650" width="3" height="5" rx="0" fill="#978e64" stroke="none" />
+    <rect x="199" y="597" width="3" height="5" rx="0" fill="#978e64" stroke="none" />
+    <rect x="199" y="650" width="3" height="5" rx="0" fill="#978e64" stroke="none" />
+    <rect x="206" y="597" width="3" height="5" rx="0" fill="#978e64" stroke="none" />
+    <rect x="206" y="650" width="3" height="5" rx="0" fill="#978e64" stroke="none" />
+    <rect x="213" y="597" width="3" height="5" rx="0" fill="#978e64" stroke="none" />
+    <rect x="213" y="650" width="3" height="5" rx="0" fill="#978e64" stroke="none" />
+    <rect x="220" y="597" width="3" height="5" rx="0" fill="#978e64" stroke="none" />
+    <rect x="220" y="650" width="3" height="5" rx="0" fill="#978e64" stroke="none" />
+    <rect x="227" y="597" width="3" height="5" rx="0" fill="#978e64" stroke="none" />
+    <rect x="227" y="650" width="3" height="5" rx="0" fill="#978e64" stroke="none" />
+    <rect x="104" y="837" width="197" height="66" rx="12" fill="#10292b" stroke="#27514a" />
+    <text x="118" y="861" class="port" style="fill:#60edc0">USB</text>
+    <text x="118" y="885" class="small">Entrée 5 V · un seul câble</text>
+    <rect x="104" y="913" width="197" height="66" rx="12" fill="#14232c" stroke="#30434c" />
+    <text x="118" y="937" class="port" style="fill:#afbfcd">COM</text>
+    <text x="118" y="961" class="small">Journal série · facultatif</text>
+    <text x="104" y="1021" class="port" style="fill:#ff8377">IN-OUT</text>
+    <text x="104" y="1046" class="small">Pont fermé sur le montage</text>
+    <text x="104" y="1073" class="tiny">Broches regroupées par bus</text>
+    <rect x="347" y="1045" width="131" height="28" rx="7" fill="#0a171e" stroke="#4e3234" />
+    <text x="360" y="1064" class="port" style="fill:#ff8377">5Vin</text>
+    <circle cx="479" cy="1059" r="5.6" fill="#122a31" stroke="#ff8377" stroke-width="2" />
+    <g aria-label="GPIO8 ">
+      <rect x="347" y="263" width="133" height="26" rx="7" fill="#0a171e" stroke="#29424c" />
+      <text x="360" y="281" class="port" style="fill:#60edc0">GPIO8</text>
+      <circle cx="479" cy="276" r="5.6" fill="#122a31" stroke="#60edc0" stroke-width="2" />
+    </g>
+    <g aria-label="GPIO9 ">
+      <rect x="347" y="302" width="133" height="26" rx="7" fill="#0a171e" stroke="#29424c" />
+      <text x="360" y="320" class="port" style="fill:#ffd27a">GPIO9</text>
+      <circle cx="479" cy="315" r="5.6" fill="#122a31" stroke="#ffd27a" stroke-width="2" />
+    </g>
+    <g aria-label="3V3 ">
+      <rect x="347" y="341" width="133" height="26" rx="7" fill="#0a171e" stroke="#29424c" />
+      <text x="360" y="359" class="port" style="fill:#ffae83">3V3</text>
+      <circle cx="479" cy="354" r="5.6" fill="#122a31" stroke="#ffae83" stroke-width="2" />
+    </g>
+    <g aria-label="GND ">
+      <rect x="347" y="380" width="133" height="26" rx="7" fill="#0a171e" stroke="#29424c" />
+      <text x="360" y="398" class="port" style="fill:#afbfcd">GND</text>
+      <circle cx="479" cy="393" r="5.6" fill="#122a31" stroke="#afbfcd" stroke-width="2" />
+    </g>
+    <g aria-label="GPIO4 ">
+      <rect x="347" y="533" width="133" height="26" rx="7" fill="#0a171e" stroke="#29424c" />
+      <text x="360" y="551" class="port" style="fill:#7db9ff">GPIO4</text>
+      <circle cx="479" cy="546" r="5.6" fill="#122a31" stroke="#7db9ff" stroke-width="2" />
+    </g>
+    <g aria-label="GPIO5 ">
+      <rect x="347" y="571" width="133" height="26" rx="7" fill="#0a171e" stroke="#29424c" />
+      <text x="360" y="589" class="port" style="fill:#b0defd">GPIO5</text>
+      <circle cx="479" cy="584" r="5.6" fill="#122a31" stroke="#b0defd" stroke-width="2" />
+    </g>
+    <g aria-label="GPIO6 ">
+      <rect x="347" y="609" width="133" height="26" rx="7" fill="#0a171e" stroke="#29424c" />
+      <text x="360" y="627" class="port" style="fill:#75dcea">GPIO6</text>
+      <circle cx="479" cy="622" r="5.6" fill="#122a31" stroke="#75dcea" stroke-width="2" />
+    </g>
+    <g aria-label="GPIO17 TX">
+      <rect x="347" y="733" width="133" height="26" rx="7" fill="#0a171e" stroke="#29424c" />
+      <text x="360" y="751" class="port" style="fill:#b8a2ff">GPIO17</text>
+      <text x="454" y="750" class="pinRole" text-anchor="end">TX</text>
+      <circle cx="479" cy="746" r="5.6" fill="#122a31" stroke="#b8a2ff" stroke-width="2" />
+    </g>
+    <g aria-label="GPIO18 RX">
+      <rect x="347" y="771" width="133" height="26" rx="7" fill="#0a171e" stroke="#29424c" />
+      <text x="360" y="789" class="port" style="fill:#eaf4fb">GPIO18</text>
+      <text x="454" y="788" class="pinRole" text-anchor="end">RX</text>
+      <circle cx="479" cy="784" r="5.6" fill="#122a31" stroke="#eaf4fb" stroke-width="2" />
+    </g>
+    <g aria-label="GPIO11 ">
+      <rect x="347" y="930" width="133" height="26" rx="7" fill="#0a171e" stroke="#29424c" />
+      <text x="360" y="948" class="port" style="fill:#f5a1d1">GPIO11</text>
+      <circle cx="479" cy="943" r="5.6" fill="#122a31" stroke="#f5a1d1" stroke-width="2" />
+    </g>
+    <g aria-label="GPIO12 ">
+      <rect x="347" y="967" width="133" height="26" rx="7" fill="#0a171e" stroke="#29424c" />
+      <text x="360" y="985" class="port" style="fill:#b8a2ff">GPIO12</text>
+      <circle cx="479" cy="980" r="5.6" fill="#122a31" stroke="#b8a2ff" stroke-width="2" />
+    </g>
+    <g aria-label="GND ">
+      <rect x="347" y="1004" width="133" height="26" rx="7" fill="#0a171e" stroke="#29424c" />
+      <text x="360" y="1022" class="port" style="fill:#afbfcd">GND</text>
+      <circle cx="479" cy="1017" r="5.6" fill="#122a31" stroke="#afbfcd" stroke-width="2" />
+    </g>
+  </g>
+  <g aria-label="Bus I²C partagé">
+    <rect x="785" y="195" width="851" height="237" rx="23" fill="url(#panel)" stroke="#293e49" />
+    <rect x="810" y="218" width="48" height="48" rx="14" fill="#60edc0" stroke="none" fill-opacity=".11" />
+    <g transform="translate(822 230)" color="#60edc0">
+      <use href="#layers" />
+    </g>
+    <text x="875" y="242" class="cardTitle">Bus I²C partagé</text>
+    <text x="875" y="265" class="muted">Trois modules branchés en parallèle</text>
+    <rect x="1440" y="224" width="169" height="26" rx="8" fill="#60edc0" stroke="none" fill-opacity=".10" />
+    <text x="1524.5" y="242" class="smallcode" style="fill:#60edc0" text-anchor="middle">GPIO8 + GPIO9</text>
+    <path d="M916 285H1610" fill="none" stroke="#273c46" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <text x="809" y="282" class="pinname" style="fill:#60edc0">SDA</text>
+  <text x="809" y="321" class="pinname" style="fill:#ffd27a">SCL</text>
+  <text x="809" y="360" class="pinname" style="fill:#ffae83">3V3</text>
+  <text x="809" y="399" class="pinname" style="fill:#afbfcd">GND</text>
+  <path d="M904 285V410" fill="none" stroke="#304450" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="929" y="304" class="tableHead">MODULE</text>
+  <text x="1287" y="304" class="tableHead" style="fill:#60edc0" text-anchor="middle">SDA</text>
+  <text x="1356" y="304" class="tableHead" style="fill:#ffd27a" text-anchor="middle">SCL</text>
+  <text x="1452" y="304" class="tableHead" style="fill:#ffae83" text-anchor="middle">3V3</text>
+  <text x="1569" y="304" class="tableHead" style="fill:#afbfcd" text-anchor="middle">GND</text>
+  <rect x="916" y="312" width="694" height="31" rx="7" fill="#142730" stroke="none" fill-opacity=".78" />
+  <text x="930" y="332" class="tabname">AHT20 + BMP280</text>
+  <text x="1105" y="332" class="tiny">0x38 · 0x77</text>
+  <text x="1287" y="332" class="smallcode" style="fill:#60edc0" text-anchor="middle">SDA</text>
+  <text x="1356" y="332" class="smallcode" style="fill:#ffd27a" text-anchor="middle">SCL</text>
+  <text x="1452" y="332" class="smallcode" style="fill:#ffae83" text-anchor="middle">VDD</text>
+  <text x="1569" y="332" class="smallcode" style="fill:#afbfcd" text-anchor="middle">GND</text>
+  <rect x="916" y="348" width="694" height="31" rx="7" fill="#142730" stroke="none" fill-opacity=".78" />
+  <text x="930" y="368" class="tabname">BH1750 / GY-302</text>
+  <text x="1105" y="368" class="tiny">0x23 · ADDR libre</text>
+  <text x="1287" y="368" class="smallcode" style="fill:#60edc0" text-anchor="middle">SDA</text>
+  <text x="1356" y="368" class="smallcode" style="fill:#ffd27a" text-anchor="middle">SCL</text>
+  <text x="1452" y="368" class="smallcode" style="fill:#ffae83" text-anchor="middle">VCC</text>
+  <text x="1569" y="368" class="smallcode" style="fill:#afbfcd" text-anchor="middle">GND</text>
+  <rect x="916" y="384" width="694" height="31" rx="7" fill="#142730" stroke="none" fill-opacity=".78" />
+  <text x="930" y="404" class="tabname">SGP41</text>
+  <text x="1105" y="404" class="tiny">0x59</text>
+  <text x="1287" y="404" class="smallcode" style="fill:#60edc0" text-anchor="middle">SDA</text>
+  <text x="1356" y="404" class="smallcode" style="fill:#ffd27a" text-anchor="middle">SCL</text>
+  <text x="1452" y="404" class="smallcode" style="fill:#ffae83" text-anchor="middle">VCC / VDD</text>
+  <text x="1569" y="404" class="smallcode" style="fill:#afbfcd" text-anchor="middle">GND</text>
+  <g aria-label="Microphone I²S">
+    <rect x="785" y="450" width="851" height="201" rx="23" fill="url(#panel)" stroke="#293e49" />
+    <rect x="810" y="473" width="48" height="48" rx="14" fill="#7db9ff" stroke="none" fill-opacity=".11" />
+    <g transform="translate(822 485)" color="#7db9ff">
+      <use href="#audio" />
+    </g>
+    <text x="875" y="497" class="cardTitle">Microphone I²S</text>
+    <text x="875" y="520" class="muted">INMP441 ou compatible · canal gauche</text>
+    <rect x="1440" y="479" width="169" height="26" rx="8" fill="#7db9ff" stroke="none" fill-opacity=".10" />
+    <text x="1524.5" y="497" class="smallcode" style="fill:#7db9ff" text-anchor="middle">GPIO4 / 5 / 6</text>
+    <path d="M957 540H1610" fill="none" stroke="#273c46" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <text x="809" y="552" class="pinname" style="fill:#7db9ff">SCK / BCLK</text>
+  <text x="809" y="590" class="pinname" style="fill:#b0defd">WS / LRCLK</text>
+  <text x="809" y="628" class="pinname" style="fill:#75dcea">SD / DOUT</text>
+  <path d="M957 551V627" fill="none" stroke="#304450" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="982" y="566" class="small">Alimentation et sélection du canal</text>
+  <rect x="981" y="581" width="275" height="34" rx="8" fill="#0d1b23" stroke="#293b46" />
+  <circle cx="996" cy="598" r="3.8" fill="#ffae83" stroke="none" stroke-width="1" />
+  <text x="1009" y="604" class="net" style="fill:#ffae83">VDD / VCC</text>
+  <text x="1115.6666666666667" y="603" class="small">vers le rail 3V3</text>
+  <rect x="1271" y="581" width="338" height="34" rx="8" fill="#0d1b23" stroke="#293b46" />
+  <circle cx="1286" cy="598" r="3.8" fill="#afbfcd" stroke="none" stroke-width="1" />
+  <text x="1299" y="604" class="net" style="fill:#afbfcd">GND + L/R</text>
+  <text x="1426.6666666666667" y="603" class="small">vers le rail GND</text>
+  <text x="983" y="635" class="tiny">GPIO6 reçoit les données du micro.</text>
+  <g aria-label="Radar LD2410C">
+    <rect x="785" y="668" width="851" height="168" rx="23" fill="url(#panel)" stroke="#293e49" />
+    <rect x="810" y="691" width="48" height="48" rx="14" fill="#b8a2ff" stroke="none" fill-opacity=".11" />
+    <g transform="translate(822 703)" color="#b8a2ff">
+      <use href="#radar" />
+    </g>
+    <text x="875" y="715" class="cardTitle">Radar LD2410C</text>
+    <text x="875" y="738" class="muted">Détection de présence et de distance</text>
+    <rect x="1440" y="697" width="169" height="26" rx="8" fill="#b8a2ff" stroke="none" fill-opacity=".10" />
+    <text x="1524.5" y="715" class="smallcode" style="fill:#b8a2ff" text-anchor="middle">UART · 256 000</text>
+    <path d="M922 758H1610" fill="none" stroke="#273c46" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <text x="809" y="752" class="pinname" style="fill:#b8a2ff">RX</text>
+  <text x="809" y="769" class="tiny">Fil violet</text>
+  <text x="809" y="790" class="pinname" style="fill:#eaf4fb">TX</text>
+  <text x="809" y="807" class="tiny">Fil blanc</text>
+  <path d="M897 759V816" fill="none" stroke="#304450" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+  <rect x="921" y="774" width="183" height="33" rx="8" fill="#2b2428" stroke="#61434b" />
+  <circle cx="936" cy="790" r="4" fill="#ff8377" stroke="none" stroke-width="1" />
+  <text x="950" y="795" class="net" style="fill:#ff8377">VCC</text>
+  <text x="1006" y="794" class="small">rail 5 V</text>
+  <rect x="1118" y="774" width="237" height="33" rx="8" fill="#1b2b35" stroke="#435360" />
+  <circle cx="1133" cy="790" r="4" fill="#afbfcd" stroke="none" stroke-width="1" />
+  <text x="1147" y="795" class="net" style="fill:#afbfcd">GND</text>
+  <text x="1211" y="794" class="small">masse commune</text>
+  <rect x="1369" y="774" width="240" height="33" rx="8" fill="#142530" stroke="#364958" />
+  <text x="1383" y="795" class="net" style="fill:#afbfcd">OUT</text>
+  <text x="1442" y="794" class="small">laissé libre</text>
+  <text x="922" y="825" class="tiny">TX et RX sont croisés entre l’ESP32 et le radar.</text>
+  <g aria-label="IKEA ALPSTUGA">
+    <rect x="785" y="853" width="851" height="243" rx="23" fill="url(#panel)" stroke="#293e49" />
+    <rect x="810" y="876" width="48" height="48" rx="14" fill="#f5a1d1" stroke="none" fill-opacity=".11" />
+    <g transform="translate(822 888)" color="#f5a1d1">
+      <use href="#air" />
+    </g>
+    <text x="875" y="900" class="cardTitle">IKEA ALPSTUGA</text>
+    <text x="875" y="923" class="muted">SEN63C · écoute passive de la nappe</text>
+    <rect x="1440" y="882" width="169" height="26" rx="8" fill="#f5a1d1" stroke="none" fill-opacity=".10" />
+    <text x="1524.5" y="900" class="smallcode" style="fill:#f5a1d1" text-anchor="middle">GPIO11 + GPIO12</text>
+    <path d="M945 943H1610" fill="none" stroke="#273c46" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <text x="809" y="949" class="pinname" style="fill:#f5a1d1">SDA</text>
+  <text x="809" y="966" class="tiny">2ᵉ fil gris</text>
+  <text x="809" y="986" class="pinname" style="fill:#b8a2ff">SCL</text>
+  <text x="809" y="1003" class="tiny">3ᵉ fil gris</text>
+  <text x="809" y="1023" class="pinname" style="fill:#afbfcd">GND</text>
+  <text x="809" y="1040" class="tiny">1ᵉʳ fil gris</text>
+  <path d="M924 950V1074" fill="none" stroke="#304450" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="948" y="967" class="small">Nappe interne · liseré rouge en haut</text>
+  <text x="955" y="992" class="tiny">Carte IKEA</text>
+  <text x="1598" y="992" class="tiny" text-anchor="end">SEN63C</text>
+  <rect x="951" y="998" width="25" height="66" rx="6" fill="#d4d8c8" stroke="#c7ccb5" />
+  <rect x="1574" y="998" width="25" height="66" rx="6" fill="#d4d8c8" stroke="#c7ccb5" />
+  <path d="M976 1006H1574" fill="none" stroke="#ff8377" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity=".82" />
+  <path d="M976 1016H1574" fill="none" stroke="#85949c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity=".82" />
+  <path d="M976 1026H1574" fill="none" stroke="#85949c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity=".82" />
+  <path d="M976 1036H1574" fill="none" stroke="#85949c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity=".82" />
+  <path d="M976 1046H1574" fill="none" stroke="#85949c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity=".82" />
+  <path d="M976 1056H1574" fill="none" stroke="#85949c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity=".82" />
+  <path d="M1050 1016V1067" fill="none" stroke="#afbfcd" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+  <circle cx="1050" cy="1016" r="4.4" fill="#142830" stroke="#afbfcd" stroke-width="2" />
+  <text x="1061" y="1073" class="smallcode" style="fill:#afbfcd">GND</text>
+  <path d="M1218 1026V1067" fill="none" stroke="#f5a1d1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+  <circle cx="1218" cy="1026" r="4.4" fill="#142830" stroke="#f5a1d1" stroke-width="2" />
+  <text x="1229" y="1073" class="smallcode" style="fill:#f5a1d1">SDA</text>
+  <path d="M1370 1036V1067" fill="none" stroke="#b8a2ff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+  <circle cx="1370" cy="1036" r="4.4" fill="#142830" stroke="#b8a2ff" stroke-width="2" />
+  <text x="1381" y="1073" class="smallcode" style="fill:#b8a2ff">SCL</text>
+  <text x="1504" y="1074" class="tiny" text-anchor="end">fils continus</text>
+  <g aria-label="SDA">
+    <path d="M487 276H779" fill="none" stroke="#60edc0" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" opacity=".075" />
+    <path d="M487 276H779" fill="none" stroke="#60edc0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+    <circle cx="785" cy="276" r="5.4" fill="#101f28" stroke="#60edc0" stroke-width="2" />
+    <rect x="560" y="262" width="142" height="28" rx="8" fill="#0b1720" stroke="#263841" />
+    <text x="631" y="281" class="wireLabel" style="fill:#60edc0" text-anchor="middle">SDA</text>
+  </g>
+  <g aria-label="SCL">
+    <path d="M487 315H779" fill="none" stroke="#ffd27a" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" opacity=".075" />
+    <path d="M487 315H779" fill="none" stroke="#ffd27a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+    <circle cx="785" cy="315" r="5.4" fill="#101f28" stroke="#ffd27a" stroke-width="2" />
+    <rect x="560" y="301" width="142" height="28" rx="8" fill="#0b1720" stroke="#263841" />
+    <text x="631" y="320" class="wireLabel" style="fill:#ffd27a" text-anchor="middle">SCL</text>
+  </g>
+  <g aria-label="3,3 V">
+    <path d="M487 354H779" fill="none" stroke="#ffae83" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" opacity=".075" />
+    <path d="M487 354H779" fill="none" stroke="#ffae83" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+    <circle cx="785" cy="354" r="5.4" fill="#101f28" stroke="#ffae83" stroke-width="2" />
+    <rect x="560" y="340" width="142" height="28" rx="8" fill="#0b1720" stroke="#263841" />
+    <text x="631" y="359" class="wireLabel" style="fill:#ffae83" text-anchor="middle">3,3 V</text>
+  </g>
+  <g aria-label="GND commun">
+    <path d="M487 393H779" fill="none" stroke="#afbfcd" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" opacity=".075" />
+    <path d="M487 393H779" fill="none" stroke="#afbfcd" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+    <circle cx="785" cy="393" r="5.4" fill="#101f28" stroke="#afbfcd" stroke-width="2" />
+    <rect x="560" y="379" width="142" height="28" rx="8" fill="#0b1720" stroke="#263841" />
+    <text x="631" y="398" class="wireLabel" style="fill:#afbfcd" text-anchor="middle">GND commun</text>
+  </g>
+  <g aria-label="SCK">
+    <path d="M487 546H779" fill="none" stroke="#7db9ff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" opacity=".075" />
+    <path d="M487 546H779" fill="none" stroke="#7db9ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+    <circle cx="785" cy="546" r="5.4" fill="#101f28" stroke="#7db9ff" stroke-width="2" />
+    <rect x="560" y="532" width="142" height="28" rx="8" fill="#0b1720" stroke="#263841" />
+    <text x="631" y="551" class="wireLabel" style="fill:#7db9ff" text-anchor="middle">SCK</text>
+    <path d="M733 542l5 4-5 4" fill="none" stroke="#7db9ff" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g aria-label="WS">
+    <path d="M487 584H779" fill="none" stroke="#b0defd" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" opacity=".075" />
+    <path d="M487 584H779" fill="none" stroke="#b0defd" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+    <circle cx="785" cy="584" r="5.4" fill="#101f28" stroke="#b0defd" stroke-width="2" />
+    <rect x="560" y="570" width="142" height="28" rx="8" fill="#0b1720" stroke="#263841" />
+    <text x="631" y="589" class="wireLabel" style="fill:#b0defd" text-anchor="middle">WS</text>
+    <path d="M733 580l5 4-5 4" fill="none" stroke="#b0defd" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g aria-label="SD">
+    <path d="M487 622H779" fill="none" stroke="#75dcea" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" opacity=".075" />
+    <path d="M487 622H779" fill="none" stroke="#75dcea" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+    <circle cx="785" cy="622" r="5.4" fill="#101f28" stroke="#75dcea" stroke-width="2" />
+    <rect x="560" y="608" width="142" height="28" rx="8" fill="#0b1720" stroke="#263841" />
+    <text x="631" y="627" class="wireLabel" style="fill:#75dcea" text-anchor="middle">SD</text>
+    <path d="M745 618l-5 4 5 4" fill="none" stroke="#75dcea" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g aria-label="UART · TX">
+    <path d="M487 746H779" fill="none" stroke="#b8a2ff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" opacity=".075" />
+    <path d="M487 746H779" fill="none" stroke="#b8a2ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+    <circle cx="785" cy="746" r="5.4" fill="#101f28" stroke="#b8a2ff" stroke-width="2" />
+    <rect x="560" y="732" width="142" height="28" rx="8" fill="#0b1720" stroke="#263841" />
+    <text x="631" y="751" class="wireLabel" style="fill:#b8a2ff" text-anchor="middle">UART · TX</text>
+    <path d="M733 742l5 4-5 4" fill="none" stroke="#b8a2ff" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g aria-label="UART · RX">
+    <path d="M487 784H779" fill="none" stroke="#eaf4fb" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" opacity=".075" />
+    <path d="M487 784H779" fill="none" stroke="#eaf4fb" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+    <circle cx="785" cy="784" r="5.4" fill="#101f28" stroke="#eaf4fb" stroke-width="2" />
+    <rect x="560" y="770" width="142" height="28" rx="8" fill="#0b1720" stroke="#263841" />
+    <text x="631" y="789" class="wireLabel" style="fill:#eaf4fb" text-anchor="middle">UART · RX</text>
+    <path d="M745 780l-5 4 5 4" fill="none" stroke="#eaf4fb" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g aria-label="SDA">
+    <path d="M487 943H779" fill="none" stroke="#f5a1d1" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" opacity=".075" />
+    <path d="M487 943H779" fill="none" stroke="#f5a1d1" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+    <circle cx="785" cy="943" r="5.4" fill="#101f28" stroke="#f5a1d1" stroke-width="2" />
+    <rect x="560" y="929" width="142" height="28" rx="8" fill="#0b1720" stroke="#263841" />
+    <text x="631" y="948" class="wireLabel" style="fill:#f5a1d1" text-anchor="middle">SDA</text>
+  </g>
+  <g aria-label="SCL">
+    <path d="M487 980H779" fill="none" stroke="#b8a2ff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" opacity=".075" />
+    <path d="M487 980H779" fill="none" stroke="#b8a2ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+    <circle cx="785" cy="980" r="5.4" fill="#101f28" stroke="#b8a2ff" stroke-width="2" />
+    <rect x="560" y="966" width="142" height="28" rx="8" fill="#0b1720" stroke="#263841" />
+    <text x="631" y="985" class="wireLabel" style="fill:#b8a2ff" text-anchor="middle">SCL</text>
+  </g>
+  <g aria-label="GND commun">
+    <path d="M487 1017H779" fill="none" stroke="#afbfcd" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" opacity=".075" />
+    <path d="M487 1017H779" fill="none" stroke="#afbfcd" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+    <circle cx="785" cy="1017" r="5.4" fill="#101f28" stroke="#afbfcd" stroke-width="2" />
+    <rect x="560" y="1003" width="142" height="28" rx="8" fill="#0b1720" stroke="#263841" />
+    <text x="631" y="1022" class="wireLabel" style="fill:#afbfcd" text-anchor="middle">GND commun</text>
+  </g>
+  <g aria-label="Rails d’alimentation communs">
+    <rect x="62" y="1120" width="1574" height="174" rx="23" fill="url(#panel)" stroke="#345052" />
+    <rect x="83" y="1139" width="44" height="44" rx="13" fill="#ff8377" stroke="none" fill-opacity=".12" />
+    <g transform="translate(93 1149)" color="#ff8377">
+      <use href="#power" />
+    </g>
+    <text x="145" y="1160" class="cardTitle">Distribution d’alimentation</text>
+    <text x="145" y="1182" class="small">Pont IN-OUT fermé · source unique sur USB</text>
+    <path d="M588 1141V1270" fill="none" stroke="#314650" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+    <text x="87" y="1221" class="mono" style="fill:#60edc0">USB → ESP32-S3</text>
+    <text x="87" y="1250" class="small">Vérifier le 5 V au radar et à l’entrée IKEA sous charge.</text>
+    <rect x="615" y="1152" width="992" height="36" rx="8" fill="#0d1d25" stroke="#293c47" />
+    <path d="M633 1170h46" fill="none" stroke="#ffae83" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+    <circle cx="633" cy="1170" r="3" fill="#ffae83" stroke="none" stroke-width="1" />
+    <circle cx="679" cy="1170" r="3" fill="#ffae83" stroke="none" stroke-width="1" />
+    <text x="699" y="1176" class="port" style="fill:#ffae83">3V3</text>
+    <text x="789" y="1176" class="body">AHT20 + BMP280, BH1750, SGP41 et micro</text>
+    <rect x="615" y="1195" width="992" height="36" rx="8" fill="#0d1d25" stroke="#293c47" />
+    <path d="M633 1213h46" fill="none" stroke="#ff8377" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+    <circle cx="633" cy="1213" r="3" fill="#ff8377" stroke="none" stroke-width="1" />
+    <circle cx="679" cy="1213" r="3" fill="#ff8377" stroke="none" stroke-width="1" />
+    <text x="699" y="1219" class="port" style="fill:#ff8377">5Vin</text>
+    <text x="789" y="1219" class="body">VCC du radar · entrée 5 V IKEA si reprise sur ce rail</text>
+    <rect x="615" y="1238" width="992" height="36" rx="8" fill="#0d1d25" stroke="#293c47" />
+    <path d="M633 1256h46" fill="none" stroke="#afbfcd" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+    <circle cx="633" cy="1256" r="3" fill="#afbfcd" stroke="none" stroke-width="1" />
+    <circle cx="679" cy="1256" r="3" fill="#afbfcd" stroke="none" stroke-width="1" />
+    <text x="699" y="1262" class="port" style="fill:#afbfcd">GND</text>
+    <text x="789" y="1262" class="body">Masse commune des modules et de la carte IKEA</text>
+  </g>
+  <circle cx="68" cy="1320" r="4" fill="#ffd27a" stroke="none" stroke-width="1" />
+  <text x="83" y="1325" class="foot">Couper l’alimentation avant de déplacer un fil · Ne jamais envoyer du 5 V sur un GPIO.</text>
+  <text x="1635" y="1325" class="foot" text-anchor="end">Vue fonctionnelle · les positions physiques varient selon le module</text>
+  <g aria-label="Le pont IN-OUT alimente le rail 5 V depuis 5Vin">
+    <path d="M487 1059H525Q538 1059 538 1072V1199Q538 1213 552 1213H633" fill="none" stroke="#ff8377" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+    <circle cx="633" cy="1213" r="4" fill="#ff8377" />
+  </g>
+</svg>

@@ -1,0 +1,40 @@
+sensor:
+  - platform: aht10
+    variant: AHT20
+    i2c_id: environmental_bus
+    address: 0x38
+    update_interval: 15s
+    temperature:
+      id: ambient_temperature
+      name: Température ambiante
+      state_topic: hollyweather/v1/measure/temperature
+      retain: false
+      on_value:
+        - logger.log:
+            tag: ambiance
+            format: "Temperature = %.2f C"
+            args: ['x']
+    humidity:
+      id: ambient_humidity
+      name: Humidité relative
+      state_topic: hollyweather/v1/measure/humidity
+      retain: false
+      on_value:
+        - logger.log:
+            tag: ambiance
+            format: "Humidite = %.2f %%"
+            args: ['x']
+
+  - platform: bmp280_i2c
+    i2c_id: environmental_bus
+    address: 0x77
+    update_interval: 15s
+    pressure:
+      name: Pression atmosphérique
+      state_topic: hollyweather/v1/measure/pressure
+      retain: false
+      on_value:
+        - logger.log:
+            tag: ambiance
+            format: "Pression = %.2f hPa"
+            args: ['x']

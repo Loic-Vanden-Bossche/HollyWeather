@@ -1,0 +1,48 @@
+packages:
+  station: !include hollyweather.yaml
+
+external_components:
+  - source:
+      type: local
+      path: components
+    components: [star_injector]
+
+star_injector:
+  sda_pin: GPIO11
+  scl_pin: GPIO12
+  pm_1_0:
+    name: ALPSTUGA PM1
+    state_topic: hollyweather/v1/measure/pm1
+    retain: false
+  pm_2_5:
+    name: ALPSTUGA PM2.5
+    state_topic: hollyweather/v1/measure/pm25
+    retain: false
+  pm_4_0:
+    name: ALPSTUGA PM4
+    state_topic: hollyweather/v1/measure/pm4
+    retain: false
+  pm_10_0:
+    name: ALPSTUGA PM10
+    state_topic: hollyweather/v1/measure/pm10
+    retain: false
+  co2:
+    name: ALPSTUGA CO2
+    state_topic: hollyweather/v1/measure/co2
+    retain: false
+  temperature:
+    name: ALPSTUGA Temperature
+    state_topic: hollyweather/v1/measure/ikeaTemp
+    retain: false
+  humidity:
+    name: ALPSTUGA Humidity
+    state_topic: hollyweather/v1/measure/ikeaHumidity
+    retain: false
+  frame_errors:
+    name: ALPSTUGA Frame Errors
+    state_topic: null
+  bus_transactions:
+    name: ALPSTUGA Bus Transactions
+    state_topic: null
+
+

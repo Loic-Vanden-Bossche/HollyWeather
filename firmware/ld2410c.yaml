@@ -1,0 +1,50 @@
+# Les noms TX et RX dans ce bloc désignent les broches de l’ESP32-S3.
+uart:
+  id: radar_uart
+  tx_pin: GPIO17
+  rx_pin: GPIO18
+  baud_rate: 256000
+  parity: NONE
+  stop_bits: 1
+
+ld2410:
+  uart_id: radar_uart
+
+binary_sensor:
+  - platform: ld2410
+    has_target:
+      name: Présence
+      state_topic: hollyweather/v1/measure/presence
+      on_state:
+        - logger.log:
+            tag: radar
+            format: "Presence = %s"
+            args: ['x ? "oui" : "non"']
+    has_moving_target:
+      name: Présence en mouvement
+      state_topic: hollyweather/v1/measure/moving
+      on_state:
+        - logger.log:
+            tag: radar
+            format: "Mouvement = %s"
+            args: ['x ? "oui" : "non"']
+    has_still_target:
+      name: Présence statique
+      state_topic: hollyweather/v1/measure/still
+      on_state:
+        - logger.log:
+            tag: radar
+            format: "Statique = %s"
+            args: ['x ? "oui" : "non"']
+
+sensor:
+  - platform: ld2410
+    detection_distance:
+      name: Distance de détection
+      state_topic: hollyweather/v1/measure/distance
+      retain: false
+      on_value:
+        - logger.log:
+            tag: radar
+            format: "Distance = %.0f cm"
+            args: ['x']

@@ -1,0 +1,39 @@
+i2s_audio:
+  id: microphone_bus
+  i2s_bclk_pin: GPIO4
+  i2s_lrclk_pin: GPIO5
+
+microphone:
+  - platform: i2s_audio
+    id: ambient_microphone
+    i2s_audio_id: microphone_bus
+    adc_type: external
+    i2s_din_pin: GPIO6
+    channel: left
+    sample_rate: 16000
+    bits_per_sample: 32bit
+
+# Le micro sert uniquement au calcul local des niveaux sonores.
+sensor:
+  - platform: sound_level
+    microphone: ambient_microphone
+    passive: false
+    measurement_duration: 2s
+    rms:
+      name: Niveau sonore RMS
+      state_topic: hollyweather/v1/measure/rms
+      retain: false
+      on_value:
+        - logger.log:
+            tag: niveau_sonore
+            format: "RMS = %.1f dBFS"
+            args: ['x']
+    peak:
+      name: Niveau sonore de crête
+      state_topic: hollyweather/v1/measure/peak
+      retain: false
+      on_value:
+        - logger.log:
+            tag: niveau_sonore
+            format: "Crete = %.1f dBFS"
+            args: ['x']

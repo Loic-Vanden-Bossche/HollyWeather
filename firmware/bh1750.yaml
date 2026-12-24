@@ -1,0 +1,13 @@
+sensor:
+  - platform: bh1750
+    i2c_id: environmental_bus
+    address: 0x23
+    name: Luminosité
+    state_topic: hollyweather/v1/measure/light
+    retain: false
+    update_interval: 5s
+    on_value:
+      - logger.log:
+          tag: lumiere
+          format: "Luminosite = %.1f lx"
+          args: ['x']

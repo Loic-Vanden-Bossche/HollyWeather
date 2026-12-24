@@ -1,0 +1,17 @@
+packages:
+  station: !include station.yaml
+
+time:
+  - platform: sntp
+
+mqtt:
+  broker: !secret mqtt_broker
+  port: 31883
+  username: hollyweather-station
+  password: !secret mqtt_station_password
+  certificate_authority: !secret mqtt_ca
+  topic_prefix: hollyweather/v1
+  discovery: false
+  log_topic: null
+  idf_send_async: true
+  reboot_timeout: 0s
