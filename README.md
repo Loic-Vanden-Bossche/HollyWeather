@@ -1,119 +1,111 @@
-# HollyWeather
+<h1 align="center">
+  <img src="apps/frontend/app/icon.svg" width="56" alt=""><br>
+  HollyWeather
+</h1>
 
-Station intérieure sur ESP32-S3. Le tableau de bord suit **19 mesures et états de 7 modules**.
-Le serveur reçoit les mesures via MQTT sur le cluster ou par USB en local, conserve les dernières 24 heures dans SQLite
-et diffuse chaque relevé au navigateur par Server-Sent Events (SSE).
+<p align="center">
+  <strong>A self-hosted dashboard for your indoor environment.</strong><br>
+  See air quality, temperature, humidity, pressure, light, sound levels, and presence from one ESP32-S3 station.
+</p>
 
-L’instance du serveur est disponible sur [hollyweather.chbrx.com](https://hollyweather.chbrx.com).
-Le [guide du déploiement](infra/README.md) décrit Terraform, nginx, Mosquitto et la configuration Wi-Fi de la carte.
+<p align="center">
+  <code>ESP32-S3 + ESPHome</code> · <code>Wi-Fi / USB</code> · <code>MQTT + SSE</code> · <code>Yarn Berry</code>
+</p>
 
-## Démarrer sur le PC de la station
+<p align="center">
+  <a href="#quick-start"><strong>Quick start</strong></a> ·
+  <a href="#dashboard-tour">Dashboard tour</a> ·
+  <a href="#sensors-and-wiring">Sensors and wiring</a> ·
+  <a href="#deployment">Deployment</a> ·
+  <a href="#development">Development</a>
+</p>
 
-Utiliser Node.js 24 et Corepack. Le dépôt fixe Yarn Berry à la version 4.19.0.
-Pour la collecte locale par USB, brancher le port **COM** de la carte et
-fermer tout moniteur série qui occupe déjà le port Windows `COM5`.
+[![HollyWeather dashboard with live readings and charts](docs/screenshots/dashboard.webp)](docs/screenshots/dashboard.webp)
+
+<small>The screenshot shows the current French interface with readings from the station.</small>
+
+## Dashboard tour
+
+- **Overview** shows the current room conditions, radar status, and six live ECharts. Choose a particulate size or sound metric, expand a chart, or change the time window.
+- **Sensors** lists all 19 measurement and state channels, grouped by source. The AHT20 and ALPSTUGA temperature and humidity readings stay separate.
+- **History** shows individual readings, the minimum, mean, and maximum for numeric channels, and a CSV export. Chart times use the browser’s local timezone. CSV timestamps use UTC.
+
+## Quick start
+
+Run the dashboard on the computer connected to the station. You’ll need Git, **Node.js 24 with Corepack**, and an ESP32-S3 running the [station firmware](firmware/station.yaml). For USB collection, use the board’s **COM** port and close any serial monitor that already has it open.
 
 ```powershell
-corepack enable
-yarn install --immutable
-yarn build
-yarn start
+git clone https://github.com/Loic-Vanden-Bossche/HollyWeather.git
+cd HollyWeather
+corepack yarn install --immutable
+corepack yarn build
+corepack yarn start
 ```
 
-Ouvrir [HollyWeather](http://127.0.0.1:3000). Après la première compilation,
-`yarn start` suffit. Le serveur écoute uniquement sur ce PC. Il doit rester
-actif pour enregistrer les mesures, même si le navigateur est fermé.
-Arrêter avec Ctrl+C dans le terminal qui l'a lancé pour libérer le port série.
-Pour choisir un autre port, définir `$env:SERIAL_PORT = 'COM7'` avant le démarrage.
-La variable `API_PORT` permet de changer le port HTTP.
+Open [http://127.0.0.1:3000](http://127.0.0.1:3000). The default serial port is `COM5` at 115,200 baud. Set `$env:SERIAL_PORT = 'COM7'` before starting if Windows assigned a different port. Set `API_PORT` to change the HTTP port.
 
-## Utiliser le tableau de bord
+Keep the backend running to collect readings while the browser is closed. The local database lives at `.data/readings.sqlite` and retains a rolling 24-hour history. After the first build, `corepack yarn start` is enough to start it again.
 
-- **Vue d’ensemble** affiche le climat, le radar et six courbes ECharts. Cliquer sur une valeur ou sur l’icône d’agrandissement pour en voir le détail. Les sélecteurs des particules et du micro changent la grandeur tracée.
-- **Capteurs** donne accès aux 19 canaux, y compris les sondes de température et d’humidité distinctes de l’AHT20 et de l’ALPSTUGA.
-- **Historique** affiche les relevés bruts et les statistiques de la période. Le CSV contient tous les canaux depuis la vue d’ensemble et seulement le canal sélectionné depuis le détail. Ses horodatages sont en UTC. Les graphiques utilisent l’heure locale.
-- Les flèches indiquent la variation absolue entre le premier et le dernier point visible. Le sens de la flèche ne constitue pas un jugement sur la qualité de l’air.
-- Les réglages de la pièce, du thème et des animations sont enregistrés dans le navigateur.
+## Sensors and wiring
 
-## Acquisition
+[![English HollyWeather wiring diagram with power rails and pin assignments](docs/hollyweather-wiring.svg)](docs/hollyweather-wiring.svg)
 
-| Module | Données | Cadence du firmware en place |
-|---|---|---|
-| LD2410C | Présence, mouvement, cible immobile, distance | États sur changement, distance environ chaque seconde en présence d’une cible |
-| INMP441 | RMS et crête en dBFS | 2 s |
-| BH1750 | Luminosité | 5 s |
-| ALPSTUGA / SEN63C | CO₂, PM1, PM2,5, PM4, PM10, température, humidité | Environ 10 s |
-| AHT20 | Température et humidité du bandeau | 15 s |
-| BMP280 | Pression du bandeau | 15 s |
-| SGP41 | Indices COV et NOₓ | 15 s |
+[English wiring diagram (SVG)](docs/hollyweather-wiring.svg) · [French wiring diagram (SVG)](docs/hollyweather-cablage.svg) · [Firmware setup guide (French)](firmware/README.md)
 
-Le navigateur reçoit les nouvelles valeurs dès leur arrivée sur le PC.
-L’application affiche uniquement les relevés disponibles depuis la mise en service.
-Les interruptions de collecte peuvent produire des trous dans les courbes.
-Après une reconnexion, les états binaires du radar peuvent attendre leur prochaine
-transition. Les derniers états connus restent datés dans **Capteurs**.
-Le microphone fournit des niveaux numériques relatifs. Aucun enregistrement audio
-n’est effectué.
+| Sensor | Measurements | Firmware cadence |
+| --- | --- | --- |
+| [AHT20](docs/aht20-bmp280.md) | Temperature and relative humidity | 15 s |
+| [BMP280](docs/aht20-bmp280.md) | Atmospheric pressure | 15 s |
+| [BH1750](docs/bh1750.md) | Illuminance in lux | 5 s |
+| [SGP41](docs/sgp41.md) | VOC and NOₓ indices | 15 s |
+| [INMP441](docs/microphone-i2s.md) | RMS and peak sound levels in dBFS | 2 s |
+| [LD2410C](docs/radar-ld2410c.md) | Presence, movement, stationary target, and distance | States on change, distance about every second when a target is present |
+| [IKEA ALPSTUGA / SEN63C](docs/alpstuga-repiquage.svg) | CO₂, PM1, PM2.5, PM4, PM10, temperature, and relative humidity | About 10 s |
 
-En mode local, l’API accepte les trames ESPHome à 115 200 bauds et tente de
-rouvrir le port toutes les deux secondes. Les données restent dans
-`.data/readings.sqlite` sur ce PC. Sur le cluster, les mesures arrivent via
-MQTT sur TLS et SQLite utilise le volume persistant du namespace
-`hollyweather`. Les secrets, les journaux, les binaires et les bases sont exclus de Git.
+The microphone processes audio on the ESP32 and publishes RMS and peak values only. Readings are relative digital levels in dBFS. The ALPSTUGA readings come from a passive tap on the SEN63C ribbon cable.
 
-## Organisation du monorepo
+## Deployment
 
-| Dossier | Responsabilité |
-|---|---|
-| [apps/frontend](apps/frontend) | Routes et layout Next.js dans `app/`. Dashboard, graphiques et styles dans `src/` |
-| [apps/backend](apps/backend) | API HTTP et SSE dans `src/api/`, collecte USB et MQTT dans `src/station/`, historique SQLite dans `src/storage/` |
-| [packages/shared](packages/shared) | Catalogue des mesures et contrat de télémétrie communs au frontend et au backend |
-| [firmware](firmware) | Configuration ESPHome et composant local de l’ALPSTUGA |
-| [infra](infra) | Déploiement Terraform sur Kubernetes |
-| [docs](docs) | Guides matériels et cahier des charges |
+The [deployed dashboard](https://hollyweather.chbrx.com) requires an authorized Google account. The ESP32 publishes readings over Wi-Fi to an authenticated Mosquitto broker on the LAN using MQTT over TLS. NestJS stores them on a persistent Kubernetes volume and sends new readings to the browser over Server-Sent Events.
 
-## Développer
+The [Terraform and Kubernetes guide (French)](infra/README.md) covers the pinned Docker image, nginx ingress, TLS, Google sign-in, and broker configuration. For Wi-Fi collection, use [the MQTT-enabled firmware](firmware/station-wifi.yaml). The USB cable can supply power while the station sends readings over Wi-Fi.
 
-Lancer `yarn dev` à la racine pour démarrer les workspaces et la recompilation
-à chaque modification. Le serveur de développement du
-[frontend](http://127.0.0.1:3001) relaie les appels `/api` vers NestJS.
-Arrêter toute autre instance locale qui utilise le même port HTTP ou série.
+## Development
 
-| Commande | Usage |
-|---|---|
-| `yarn build` | Compiler les workspaces dans l’ordre de leurs dépendances |
-| `yarn typecheck` | Vérifier les types |
-| `yarn test` | Tester le décodage série et le stockage |
-| `yarn format` | Formater les sources avec Prettier |
+The application uses Yarn Berry 4.19.0. Run the following commands at the repository root.
 
-| Route GET | Contenu |
-|---|---|
-| `/api/status` | État du port et dernière valeur de chaque canal |
-| `/api/history?seconds=300` | Séries de paires [horodatage Unix en ms, valeur]. Durées acceptées en secondes 60, 300, 900, 3600 et 86400 |
-| `/api/stream` | Instantané initial puis événements SSE de mesure et de connexion |
+| Task | Command |
+| --- | --- |
+| Install from the lockfile | `corepack yarn install --immutable` |
+| Run the frontend and backend in watch mode | `corepack yarn dev` |
+| Build all workspaces | `corepack yarn build` |
+| Check TypeScript | `corepack yarn typecheck` |
+| Test serial decoding and SQLite history | `corepack yarn test` |
+| Format the source | `corepack yarn format` |
 
-## Carte et câblage
+The [development dashboard](http://127.0.0.1:3001) proxies `/api` to NestJS. If the production server is already running locally, stop it before starting a dev backend on the same port or serial device.
 
-- [Schéma complet du câblage en SVG](docs/hollyweather-cablage.svg)
+| Location | Role |
+| --- | --- |
+| [apps/frontend](apps/frontend) | Next.js routes, dashboard views, and ECharts |
+| [apps/backend](apps/backend) | NestJS API, serial and MQTT ingestion, and SQLite |
+| [packages/shared](packages/shared) | Sensor definitions, units, and telemetry types |
+| [firmware](firmware) | ESPHome configuration and the ALPSTUGA component |
+| [infra](infra) | Terraform for Kubernetes, MQTT, and authentication |
 
-Pour reconstruire la version complète de la station, utiliser
-[`firmware/station.yaml`](firmware/station.yaml) comme configuration dans le guide.
-Elle inclut la base `hollyweather.yaml` et le composant local issu de
-[tuct/alpstuga-esphome](https://github.com/tuct/alpstuga-esphome)
-([licence MIT](firmware/components/star_injector/LICENSE)), adapté à l’écoute
-passive de la nappe et à la publication des valeurs sur le port série.
-Le lancement du tableau de bord ne reflashe pas la carte.
+<details>
+<summary>HTTP API</summary>
 
-- [Guide de mise en service sous Windows et résultats des tests](firmware/README.md)
-- [Phase 2 · LD2410C](docs/radar-ld2410c.md)
-- [Phase 2 · AHT20 + BMP280](docs/aht20-bmp280.md)
-- [Phase 2 · BH1750](docs/bh1750.md)
-- [Phase 2 · Microphone I²S](docs/microphone-i2s.md)
-- [Phase 2 · SGP41](docs/sgp41.md)
-- [Cahier des charges original et feuille de route](docs/cahier-des-charges.md)
-- [Consignes de collaboration](AGENTS.md)
+| GET route | Response |
+| --- | --- |
+| `/api/status` | Connection state and the latest value for each channel |
+| `/api/history?seconds=300` | Time series as pairs of Unix timestamps in milliseconds and readings. Supported windows are 60, 300, 900, 3600, and 86400 seconds. |
+| `/api/stream` | Initial snapshot followed by live readings and connection updates over SSE |
 
-## Visuel
+</details>
 
-Le [panorama du bandeau](apps/frontend/public/forest.webp) a été généré avec
-l’outil Imagegen intégré, puis encodé en WebP. [Prompt utilisé](docs/visuel.md).
+## Credits
+
+The ALPSTUGA component adapts [tuct/alpstuga-esphome](https://github.com/tuct/alpstuga-esphome) for passive listening on the ESP32-S3. [Component license](firmware/components/star_injector/LICENSE)
+
+The dashboard panorama was generated with Imagegen. [Image and prompt](docs/visuel.md)
