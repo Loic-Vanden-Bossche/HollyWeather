@@ -37,6 +37,53 @@ export function progress(t: number) {
   return u * u * (3 - 2 * u);
 }
 
+// Horloge commune au tracé et aux chiffres d'un capteur. Lire le flux avec
+// une mesure de retard permet de dessiner entre deux valeurs déjà connues.
+export function playback(nominal: number) {
+  let samples: Sample[] | undefined,
+    since = 0,
+    first = 0,
+    delay = nominal;
+  let previous = -Infinity,
+    position = 0;
+  return (points: Sample[], start: number, now: number, tick: number) => {
+    const last = points.at(-1)!;
+    if (samples !== points || since !== start) {
+      samples = points;
+      since = start;
+      first = points.length - 1;
+      const periods: number[] = [];
+      while (first > 0) {
+        const prev = points[first - 1][0];
+        const dt = points[first][0] - prev;
+        if (prev < start || dt > nominal * 3.5) break;
+        if (dt >= nominal / 2 && dt <= nominal * 2) periods.push(dt);
+        first--;
+      }
+      // La médiane résiste aux rafales MQTT. Petite réserve pour la gigue réseau.
+      periods.sort((a, b) => a - b);
+      delay = (periods[periods.length >> 1] ?? nominal) + 60;
+    }
+    const elapsed = Math.max(0, tick - previous);
+    const target = now - delay;
+    // Corriger progressivement le décalage d'horloge, sans rembobiner à
+    // l'arrivée d'une mesure. Après une veille, reprendre directement le flux.
+    if (elapsed > 1000) position = target;
+    else {
+      const correction = Math.max(-elapsed * 0.1, Math.min(elapsed * 0.1, target - position - elapsed));
+      position += elapsed + correction;
+    }
+    previous = tick;
+    const end = Math.max(points[first][0], position);
+    const i = lowerBound(points, end);
+    const a = points[i - 1],
+      b = points[i];
+    if (!b || i <= first) return { end, value: (b ?? last)[1] };
+    const f = progress((end - a[0]) / (b[0] - a[0]));
+    return { end, value: a[1] + (b[1] - a[1]) * f };
+  };
+}
+
 // Une réponse peut contenir une partie seulement des événements reçus pendant la requête.
 export function merge(points: Sample[], incoming: Point[]) {
   if (!incoming.length) return points;
@@ -107,15 +154,19 @@ export function forViewport(runs: Segment[], frame: Frame, width: number, binary
     if (run.until < frame.end - frame.span || run.points[0][0] > frame.end) continue;
     const first = Math.max(0, lowerBound(run.points, frame.end - frame.span) - 1);
     const points = first ? run.points.slice(first) : run.points;
+    // Même sur un an, conserver les derniers relevés bruts pour le point animé.
+    const reduce = !binary && points.length >= width * 2 && points.length > 12;
     result.push({
       ...run,
-      points: binary || points.length < width * 2 ? points : reduceColumns(points, frame.span / width),
+      points: reduce
+        ? reduceColumns(points.slice(0, -12), frame.span / width).concat(points.slice(-12))
+        : points,
     });
   }
   return result;
 }
 
-export function nearest(runs: Segment[], at: number, binary: boolean, tolerance = 0) {
+export function nearest(runs: Segment[], at: number, binary: boolean, tolerance = 0, end = Infinity) {
   for (const { points, until } of runs) {
     const pad = points.length === 1 && !binary ? tolerance : 0;
     if (at < points[0][0] - pad) break;
@@ -124,17 +175,18 @@ export function nearest(runs: Segment[], at: number, binary: boolean, tolerance 
     const prev = points[i - 1],
       next = points[i];
     if (!prev || next?.[0] === at) return next;
-    if (binary || !next || at - prev[0] <= next[0] - at) return prev;
+    if (binary || !next || next[0] > end || at - prev[0] <= next[0] - at) return prev;
     return next;
   }
 }
 
-export function limits(points: Sample[], decimals: number, binary: boolean) {
+export function limits(points: Sample[], decimals: number, binary: boolean, first = 0) {
   if (binary) return [0, 1] as const;
   if (!points.length) return [0, 1] as const;
   let min = Infinity,
     max = -Infinity;
-  for (const p of points) {
+  for (let i = first; i < points.length; i++) {
+    const p = points[i];
     min = Math.min(min, p[1]);
     max = Math.max(max, p[1]);
   }

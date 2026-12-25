@@ -58,17 +58,18 @@ export function scrub(canvas: HTMLCanvasElement, box: HTMLElement, big: boolean,
     e.preventDefault();
     const { frame } = layout;
     const first = lowerBound(points, frame.end - frame.span);
+    const last = lowerBound(points, Math.floor(frame.end) + 1) - 1;
     const at = current()?.at;
-    const i = at === undefined ? points.length : lowerBound(points, at);
-    if (first >= points.length) return;
+    const i = at === undefined ? last + 1 : lowerBound(points, at);
+    if (first > last) return;
     const index =
       e.key === "Home"
         ? first
         : e.key === "End"
-          ? points.length - 1
+          ? last
           : e.key === "ArrowLeft"
             ? Math.max(first, i - 1)
-            : Math.min(points.length - 1, at === undefined ? first : i + 1);
+            : Math.min(last, at === undefined ? first : i + 1);
     if (points[index]) show(points[index][0]);
   }
   function tip(g: Layout, metric: Key, at: number, p?: Sample) {

@@ -23,7 +23,7 @@ function reset() {
   for (const tick of visible.keys()) visible.set(tick, 0);
   plan();
 }
-export function watch(canvas: HTMLCanvasElement, tick: Tick, leave: () => void) {
+export function watch(canvas: HTMLElement, tick: Tick, leave: () => void) {
   function wake() {
     if (visible.has(tick)) {
       visible.set(tick, 0);

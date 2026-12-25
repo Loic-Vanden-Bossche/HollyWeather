@@ -26,11 +26,13 @@
 
 ## Dashboard tour
 
-- **Overview** shows the current room conditions, radar status, and six live Canvas 2D charts with a synchronized time cursor. Choose a particulate size or sound metric, expand a chart, or change the time window.
+- **Overview** shows the current room conditions, radar status, and nine live Canvas 2D charts with a synchronized time cursor. The bottom row tracks temperature and relative humidity from ALPSTUGA and air pressure from the BMP280. Choose a particulate size or sound metric, expand a chart, or change the time window.
 - **Sensors** lists all 19 measurement and state channels, grouped by source. The overview uses ALPSTUGA for room temperature and humidity. The AHT20 keeps its own history for comparison.
 - **History** lets you choose a rolling window from one minute to a year or set exact local dates and times with the calendar button. Fixed ranges stay in place as new data arrives. Select **Direct** to resume the last five minutes. Long charts show the last value in each interval. Statistics and UTC CSV exports include every reading in the selected range.
 
-The [Canvas 2D renderer](apps/frontend/src/dashboard/plot) uses the station clock and raw samples for windows up to 24 hours. Longer ranges use the server’s last reading per bucket, with full counts, sums and extrema for statistics. Hover or drag across a chart to inspect readings. In a detail view, focus the chart and use the arrow keys, Home, End or Escape. Tune line weights, spacing and timing in [style.ts](apps/frontend/src/dashboard/plot/style.ts).
+The [Canvas 2D renderer](apps/frontend/src/dashboard/plot) uses the station clock and raw samples for windows up to 24 hours. Longer ranges combine the last reading per bucket with the most recent raw samples at the live edge. Hover or drag across a chart to inspect readings. In a detail view, focus the chart and use the arrow keys, Home, End or Escape.
+
+Live curves and their numeric readouts play about one sampling interval behind the station. Each sensor uses its recent median cadence so the marker can travel smoothly between two measured values. Radar states change immediately. Tooltips, statistics, saved readings and exports retain the original data. Disable **Animer les courbes** in settings or enable reduced motion on your device to see the latest values immediately.
 
 ### Export to pandas
 

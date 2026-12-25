@@ -43,6 +43,12 @@ export const styles: Record<Key, { color: string; icon: LucideIcon }> = {
   distance: { color: "#57ddbb", icon: Ruler },
 };
 
+export const climate = [
+  { title: "Température", options: ["ikeaTemp"] },
+  { title: "Humidité", options: ["ikeaHumidity"] },
+  { title: "Pression", options: ["pressure"] },
+] satisfies { title: string; options: [Key] }[];
+
 export const menu = [
   { title: "Dioxyde de carbone", options: ["co2"] },
   { title: "Particules fines", options: ["pm25", "pm1", "pm4", "pm10"] },
@@ -50,6 +56,7 @@ export const menu = [
   { title: "Niveau sonore", options: ["rms", "peak"] },
   { title: "Composés organiques", options: ["voc"] },
   { title: "Oxydes d’azote", options: ["nox"] },
+  ...climate,
 ] satisfies { title: string; options: Key[] }[];
 
 export const short: Partial<Record<Key, string>> = {
@@ -62,6 +69,9 @@ export const short: Partial<Record<Key, string>> = {
   peak: "Crête",
   voc: "COV",
   nox: "NOₓ",
+  ikeaTemp: "ALPSTUGA",
+  ikeaHumidity: "ALPSTUGA",
+  pressure: "BMP280",
 };
 
 const numbers = [0, 1, 2].map(

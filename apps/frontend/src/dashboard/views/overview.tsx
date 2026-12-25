@@ -1,15 +1,9 @@
 import { Info, MapPin, Radar } from "lucide-react";
 import { metrics } from "@hollyweather/shared";
 import { Range } from "../components/range";
-import { Card } from "../components/readings";
-import { format, menu, styles, time, today } from "../metrics";
+import { Card, Digits } from "../components/readings";
+import { climate, menu, short, styles, time, today } from "../metrics";
 import type { Open, View } from "../model";
-
-const climate = [
-  ["ikeaTemp", "Température", "ALPSTUGA"],
-  ["ikeaHumidity", "Humidité", "ALPSTUGA"],
-  ["pressure", "Pression", "BMP280"],
-] as const;
 
 function Hero({ station, options, open }: View & Open) {
   const { latest, now, live, fresh } = station;
@@ -30,17 +24,18 @@ function Hero({ station, options, open }: View & Open) {
         </div>
       </div>
       <div className="climate flex">
-        {climate.map(([key, label, source]) => {
+        {climate.map(({ title, options: [key] }) => {
+          const source = short[key];
           const { icon: Icon } = styles[key];
           return (
             <button key={key} onClick={() => open(key)} title={"Comprendre la mesure · " + source}>
               <div className="climate-label flex items-center">
                 <Icon size={18} />
-                {label}
+                {title}
                 <Info size={13} />
               </div>
               <div className="climate-number">
-                {format(key, latest[key]?.[1])}
+                <Digits metric={key} value={latest[key]?.[1]} station={station} animate={options.animate} />
                 <small>{metrics[key].unit}</small>
               </div>
               <span className="climate-source">{source}</span>
@@ -62,7 +57,12 @@ function Hero({ station, options, open }: View & Open) {
           : detected
             ? "Présence détectée"
             : "Aucune présence"}
-        {detected && distance !== undefined && " · " + distance + " cm"}
+        {detected && distance !== undefined && (
+          <>
+            {" "}
+            · <Digits metric="distance" value={distance} station={station} animate={options.animate} /> cm
+          </>
+        )}
         <Info size={14} />
       </button>
     </section>

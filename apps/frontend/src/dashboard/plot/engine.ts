@@ -1,10 +1,13 @@
-import { metrics, type Key } from "@hollyweather/shared";
+import { metrics, type Key, type Point } from "@hollyweather/shared";
+import type { Station } from "../use-station";
 import { axes, geometry, trace, crosshair, type Domain } from "./drawing";
 import { type Ink, ink, plotStyle as style } from "./style";
 import {
   segments,
   limits,
   nearest,
+  merge,
+  lowerBound,
   progress,
   forViewport,
   type Sample,
@@ -23,6 +26,8 @@ export type PlotInput = {
   animate: boolean;
   fresh: boolean;
   clock: (at: number) => number;
+  display: Station["display"];
+  recent?: Point[];
   span: number;
   end?: number;
   step: number;
@@ -47,12 +52,9 @@ export function engine(canvas: HTMLCanvasElement, box: HTMLElement, big: boolean
     from: Domain = domain,
     scaleStart = 0,
     scaleDuration = 0;
-  let tip = 0,
-    intro = -Infinity,
+  let intro = -Infinity,
     pulse = -Infinity,
-    switched = -Infinity,
-    append = -Infinity,
-    origin = 0;
+    switched = -Infinity;
   let started = false;
   const animate = () => input.animate && !reduced.matches;
   const scheduler = watch(canvas, draw, () => cursor.leave());
@@ -72,7 +74,9 @@ export function engine(canvas: HTMLCanvasElement, box: HTMLElement, big: boolean
     from = domain;
     goal = expand ? [Math.min(next[0], goal[0]), Math.max(next[1], goal[1])] : next;
     scaleStart = now + (expand ? 0 : style.shrinkDelay);
-    scaleDuration = expand ? style.expand : style.shrink;
+    scaleDuration = expand
+      ? Math.min(1200, Math.max(style.expand, metrics[input.metric].interval * 400))
+      : style.shrink;
   }
   function update(next: PlotInput) {
     const old = input,
@@ -85,11 +89,11 @@ export function engine(canvas: HTMLCanvasElement, box: HTMLElement, big: boolean
     const last = next.data.at(-1)?.[0];
     if (!old || old.light !== next.light || sensor) palette = ink(next.color, next.light);
     if (sensor || period || !moving) {
-      append = pulse = intro = -Infinity;
+      pulse = intro = -Infinity;
       zoom = undefined;
       if (sensor || period) cursor.leave();
     }
-    if (!next.fresh) pulse = append = -Infinity;
+    if (!next.fresh) pulse = -Infinity;
     if (!moving) switched = -Infinity;
     if (sensor) {
       switched = moving ? now : -Infinity;
@@ -103,13 +107,18 @@ export function engine(canvas: HTMLCanvasElement, box: HTMLElement, big: boolean
       sensor ||
       period ||
       old.data !== next.data ||
+      old.recent !== next.recent ||
       old.step !== next.step ||
       old.gaps !== next.gaps ||
       old.fresh !== next.fresh
     ) {
-      raw = segments(next.data, metrics[next.metric].interval, next.step, next.gaps, next.fresh);
+      const points =
+        next.step && next.fresh && !binary && next.recent ? merge(next.data, next.recent) : next.data;
+      raw = segments(points, metrics[next.metric].interval, next.step, next.gaps, next.fresh);
       columns = 0;
-      const bounds = limits(next.data, metrics[next.metric].decimals, binary);
+      const start = (frame?.end ?? next.clock(now)) - next.span;
+      const first = next.end === undefined && !binary ? Math.max(0, lowerBound(points, start) - 1) : 0;
+      const bounds = limits(points, metrics[next.metric].decimals, binary, first);
       rescale(bounds, !old || !moving || sensor || !old.data.length || !next.data.length, now);
       if (period && moving && !sensor && next.data.length) {
         from = domain;
@@ -130,10 +139,7 @@ export function engine(canvas: HTMLCanvasElement, box: HTMLElement, big: boolean
           (prior === undefined || last > prior) &&
           next.end === undefined
         ) {
-          const continuous = prior !== undefined && !binary && (raw.at(-1)?.points.length ?? 0) > 1;
-          origin = now - append < style.append ? tip : (prior ?? last);
-          pulse = now;
-          append = continuous ? now : -Infinity;
+          if (binary) pulse = now;
           intro = -Infinity;
         }
       }
@@ -154,7 +160,8 @@ export function engine(canvas: HTMLCanvasElement, box: HTMLElement, big: boolean
     const { metric, data, clock, end, span } = input;
     const binary = !metrics[metric].interval;
     const moving = animate();
-    const target = end ?? clock(now);
+    const live = moving && end === undefined && input.fresh ? input.display(metric, now) : undefined;
+    const target = end ?? live?.end ?? clock(now);
     frame = { end: target, span };
     if (!moving) zoom = undefined;
     if (zoom) {
@@ -168,27 +175,18 @@ export function engine(canvas: HTMLCanvasElement, box: HTMLElement, big: boolean
     const g = geometry(w, h, big, domain, frame);
     if (columns !== g.width) {
       columns = g.width;
-      visible = forViewport(
-        raw,
-        { end: Math.max(target, data.at(-1)?.[0] ?? target), span },
-        columns,
-        binary,
-      );
+      visible = forViewport(raw, { end: target, span }, columns, binary);
     }
     const reveal = moving ? ease((now - intro) / style.intro) : 1;
-    const enter = moving ? progress((now - append) / style.append) : 1;
     const flash = moving && input.fresh ? Math.max(0, 1 - (now - pulse) / style.pulse) : 0;
     const fade = moving ? ease((now - switched) / style.switch) : 1;
-    const last = data.at(-1)?.[0] ?? target;
-    tip = enter < 1 ? mix(origin, last, enter) : frame.end;
-    if (reveal < 1) tip = Math.min(tip, frame.end - frame.span * (1 - reveal));
-    const edge = reveal < 1 ? tip : frame.end;
+    const tip = frame.end - frame.span * (1 - reveal);
     ctx.globalAlpha = fade;
     axes(ctx, g, palette, binary, metrics[metric].decimals);
     if (zoom && zoom.aligned) {
       // Utiliser la série la plus longue, reprojetée suivant ses dates à chaque image.
       const source = span < zoom.from.span ? zoom.previous : raw;
-      trace(ctx, g, palette, forViewport(source, frame, columns, binary), binary, tip, flash, edge);
+      trace(ctx, g, palette, forViewport(source, frame, columns, binary), binary, tip, flash);
     } else if (zoom) {
       // Deux plages disjointes n'ont pas d'axe commun à interpoler.
       const t = (now - zoom.start) / style.period;
@@ -204,18 +202,17 @@ export function engine(canvas: HTMLCanvasElement, box: HTMLElement, big: boolean
         0,
       );
       ctx.globalAlpha = t;
-      trace(ctx, g, palette, visible, binary, tip, flash, edge);
-    } else trace(ctx, g, palette, visible, binary, tip, flash, edge);
+      trace(ctx, g, palette, visible, binary, tip, flash);
+    } else trace(ctx, g, palette, visible, binary, tip, flash);
     ctx.globalAlpha = 1;
     cursor.frame(g, data);
     const focus = cursor.current();
     if (focus && focus.at >= frame.end - frame.span && focus.at <= frame.end) {
-      const p = nearest(raw, focus.at, binary, (frame.span / g.width) * 3);
+      const p = nearest(raw, focus.at, binary, (frame.span / g.width) * 3, frame.end);
       crosshair(ctx, g, palette, focus.at, p);
       cursor.tip(g, metric, focus.at, p);
     } else box.hidden = true;
-    if (zoom || reveal < 1 || enter < 1 || flash > 0 || fade < 1 || (scaleDuration && now >= scaleStart))
-      return 0;
+    if (live || zoom || reveal < 1 || flash > 0 || fade < 1 || (scaleDuration && now >= scaleStart)) return 0;
     // Sur les fenêtres courtes, les temporisations entre images saccadent le défilement.
     const msPerPixel = span / columns;
     const idle =

@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useRef, useLayoutEffect } from "react";
 import dynamic from "next/dynamic";
 import {
   ArrowDownRight,
@@ -17,6 +17,7 @@ import type { Station } from "../use-station";
 import { color, format, menu, short, styles, time } from "../metrics";
 import { lowerBound } from "../plot/series";
 import { plotStyle } from "../plot/style";
+import { watch } from "../plot/scheduler";
 import { guides } from "../metric-guides";
 import type { Open, View } from "../model";
 
@@ -30,20 +31,45 @@ function usePoints(station: Station, metric: Key) {
   return useMemo(() => (first === all.length ? empty : first ? all.slice(first) : all), [first, all]);
 }
 
-function Value({ metric, value, animate }: { metric: Key; value?: number; animate: boolean }) {
-  const text = format(metric, value);
+type DisplayProps = { metric: Key; value?: number; animate: boolean; station: Station };
+
+// Le même tick que le canvas, sans refaire le rendu React à chaque image.
+export function Digits({ metric, value, animate, station }: DisplayProps) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const current = useRef(station.display);
+  const enabled = animate && !station.window.fixed && !!metrics[metric].interval && station.fresh(metric);
+  useLayoutEffect(() => {
+    current.current = station.display;
+  });
+  useLayoutEffect(() => {
+    const node = ref.current!;
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    function render(tick: number) {
+      const live = enabled && !reduced.matches && current.current(metric, tick);
+      const text = format(metric, live ? live.value : value);
+      if (node.textContent !== text) node.textContent = text;
+      return enabled && !reduced.matches ? 0 : Infinity;
+    }
+    render(performance.now());
+    if (!enabled) return;
+    const scheduler = watch(node, render, () => {});
+    reduced.addEventListener("change", scheduler.wake);
+    return () => {
+      reduced.removeEventListener("change", scheduler.wake);
+      scheduler.destroy();
+    };
+  }, [enabled, metric, value]);
+  return <span className="digits" ref={ref} />;
+}
+
+function Value(props: DisplayProps) {
+  const { metric } = props;
   const unit = metrics[metric].unit;
   const reserve = plotStyle.slots[unit] ?? format(metric, 22);
   return (
     <>
       <span className="digit-slot" data-reserve={reserve}>
-        <span
-          className="digits"
-          style={{ animationDuration: animate ? plotStyle.digits + "ms" : "0ms" }}
-          key={text}
-        >
-          {text}
-        </span>
+        <Digits {...props} />
       </span>{" "}
       <small>{unit}</small>
     </>
@@ -113,7 +139,7 @@ export function Card({
       </div>
       <div className="card-data flex items-center justify-between">
         <button className="reading" onClick={() => open(key)}>
-          <Value metric={key} value={value} animate={options.animate} />
+          <Value metric={key} value={value} animate={options.animate} station={station} />
         </button>
         {station.window.fixed || station.fresh(key) ? (
           <Delta metric={key} points={points} />
@@ -225,7 +251,7 @@ export function Details({ station, metric, select, options, update, modal }: Det
                     : "Dernier relevé"}
             </p>
             <strong>
-              <Value metric={metric} value={value?.[1]} animate={options.animate} />
+              <Value metric={metric} value={value?.[1]} animate={options.animate} station={station} />
             </strong>
           </div>
           {interval ? (
@@ -257,6 +283,9 @@ export function Details({ station, metric, select, options, update, modal }: Det
             {interval ? "Comment lire les statistiques ?" : "Comment lire les états du radar ?"}
           </summary>
           <p>
+            {interval && !station.window.fixed && options.animate
+              ? "En direct, l’animation interpole la courbe et le chiffre avec environ un intervalle de retard. Les relevés et les statistiques gardent les valeurs mesurées. "
+              : ""}
             {interval
               ? "Le minimum et le maximum sont les deux extrêmes de la période. La moyenne donne le même poids à chaque relevé. Sur les cartes, la flèche compare le dernier point visible au premier."
               : "Le radar envoie un relevé quand son état change. Un palier haut correspond à « Oui », un palier bas à « Non ». Le compteur indique le nombre de relevés reçus, indépendamment du nombre de personnes."}

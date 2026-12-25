@@ -82,7 +82,6 @@ export function trace(
   binary: boolean,
   tip: number,
   pulse: number,
-  edge = tip,
 ) {
   const { x, y, left, right, top, bottom, frame, variant } = g;
   const start = frame.end - frame.span;
@@ -126,7 +125,7 @@ export function trace(
           py = nextY;
           ctx.lineTo(px, py);
         }
-      } else if (dx > 3) {
+      } else if (dx > 3 || f < 1) {
         // Courbe monotone par paire. La partie révélée est une subdivision exacte,
         // indépendante de tout point futur. x est linéaire en temps.
         const endY = py + dy * f * f * (3 - 2 * f);
@@ -143,7 +142,7 @@ export function trace(
     }
     // Pendant l'interpolation, le marqueur suit la hauteur du trait au bord de la fenêtre.
     if (until === Infinity) {
-      px = x(edge);
+      px = x(tip);
       ctx.lineTo(px, py);
     }
     head = { x: px, y: py };

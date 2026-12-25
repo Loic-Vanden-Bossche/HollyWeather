@@ -44,6 +44,7 @@ export const guides: Record<Key, Guide> = {
     source: comfort,
   },
   pressure: {
+    hint: "Observe la tendance sur plusieurs heures.",
     definition:
       "Le BMP280 mesure la pression de l’air en hectopascals (hPa) à l’altitude de la station. Les bulletins météo la ramènent souvent au niveau de la mer.",
     interpretation:
@@ -136,12 +137,14 @@ export const guides: Record<Key, Guide> = {
     "Si les PM10 augmentent et que les PM2,5 restent stables, des poussières plus grosses ont pu être remises en suspension. Évite d’additionner les courbes, les petites particules sont déjà incluses.",
   ),
   ikeaTemp: {
+    hint: "La sonde mesure l’air dans le boîtier IKEA.",
     definition:
       "Le SEN63C de l’ALPSTUGA mesure la température de l’air en degrés Celsius (°C) dans le boîtier IKEA, indépendamment de l’AHT20.",
     interpretation:
       "Compare les deux températures sur une heure stable. La chaleur de l’électronique ou la circulation de l’air dans le boîtier peut expliquer un écart persistant.",
   },
   ikeaHumidity: {
+    hint: "L’humidité relative varie avec la température.",
     definition:
       "Le SEN63C de l’ALPSTUGA mesure l’humidité relative de l’air en pourcentage à la température du boîtier IKEA. À 100 %, l’air est saturé en vapeur d’eau.",
     interpretation:

@@ -31,6 +31,8 @@ export default function Chart({ metric, data, station, options, big = false }: P
       span: duration,
       end: typeof period === "object" ? period.until : undefined,
       clock: station.serverNow,
+      display: station.display,
+      recent: station.recent[metric],
       fresh,
       step: station.step,
       gaps: station.gaps,

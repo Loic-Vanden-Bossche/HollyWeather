@@ -12,10 +12,70 @@ import {
   forViewport,
   withAnchor,
   progress,
+  playback,
 } from "../src/dashboard/plot/series.ts";
 
 const end = 1_800_000_000_000;
 const frame = { end, span: 60_000 };
+
+test("À 60 Hz le point parcourt tout l’intervalle de chaque sonde, sans palier ni saut", () => {
+  for (const ms of [1000, 2000, 5000, 9904, 15000]) {
+    const play = playback(ms === 9904 ? 10000 : ms);
+    const points = Object.freeze([
+      [end - 2 * ms, 0],
+      [end - ms, 10],
+      [end, 20],
+    ]);
+    let last = 10;
+    for (let i = 0; i <= (60 * ms) / 1000; i++) {
+      const t = (i * 1000) / 60;
+      const current = play(points, 0, end + 60 + t, t);
+      assert.ok(Math.abs(current.end - (end - ms + t)) < 0.01);
+      assert.ok(i === 0 || current.value > last);
+      assert.ok(current.value - last < 0.26);
+      last = current.value;
+    }
+    assert.ok(last > 19.99);
+    assert.equal(points.length, 3);
+  }
+});
+
+test("Une rafale ne fait pas reculer l'horloge ni sauter le chiffre vers le dernier point", () => {
+  const play = playback(2000);
+  const samples = [
+    [end - 4000, 0],
+    [end - 2000, 10],
+    [end, 20],
+  ];
+  const before = play(samples, 0, end + 1000, 1000);
+  const after = play([...samples, [end + 1001, 21], [end + 1002, 22]], 0, end + 1070, 1016);
+  assert.ok(after.end > before.end && after.end - before.end < 18);
+  assert.ok(after.value > before.value && after.value < before.value + 0.2);
+  assert.equal(nearest(segments(samples, 2, 0, [], true), end - 20, false, 0, end - 10), samples[1]);
+});
+
+test("Reprise sans interpolation au travers d’une coupure, ni extrapolation si la suite tarde", () => {
+  const play = playback(1000);
+  const points = [
+    [end - 2000, 0],
+    [end - 1000, 22],
+    [end, 9],
+  ];
+  assert.deepEqual(play(points, end - 500, end, 0), { end, value: 9 });
+  assert.equal(play(points, 0, end + 20000, 20000).value, 9);
+  const resume = [...points, [end + 21000, 4]];
+  assert.equal(play(resume, 0, end + 21000, 21000).value, 4);
+});
+
+test("Les fenêtres retardées restent couvertes à gauche et la décimation garde les points animés", () => {
+  const points = Array.from({ length: 400 }, (_, i) => [end - (399 - i) * 15000, i]);
+  const delayed = { end: end - 15060, span: 60000 };
+  const buffered = withAnchor(points, end - 60000 - 3.5 * 15000);
+  const [short] = forViewport(segments(buffered, 15, 0, [], true), delayed, 400, false);
+  assert.ok(short.points[0][0] <= delayed.end - delayed.span);
+  const [long] = forViewport(segments(points, 15, 0, [], true), { end, span: 86400000 }, 100, false);
+  assert.deepEqual(long.points.slice(-12), points.slice(-12));
+});
 test("Luminosité sur 1 min : la courbe couvre le bord gauche entre deux messages", () => {
   const data = Array.from({ length: 16 }, (_, i) => [end - 70000 + 5000 * i, i]);
   for (let elapsed = 0; elapsed <= 5000; elapsed += 100) {

@@ -14,7 +14,7 @@ import {
   type Point,
 } from "@hollyweather/shared";
 import { readSeries } from "./history";
-import { merge, withAnchor, type Gap } from "./plot/series";
+import { merge, playback, withAnchor, type Gap } from "./plot/series";
 
 function windowFor(period: Period) {
   const fixed = typeof period === "object";
@@ -47,6 +47,7 @@ export function useStation(period: Period) {
   const [historyFailed, setHistoryFailed] = useState(false);
   const [connection, setConnection] = useState(0);
   const [gaps, setGaps] = useState<Gap[]>([]);
+  const [clocks] = useState(() => new Map<Key, ReturnType<typeof playback>>());
   const pending = useRef<Series | null>(null);
   const offset = useRef<number | null>(null);
   const serverNow = useCallback(
@@ -120,7 +121,7 @@ export function useStation(period: Period) {
           recent = { ...old.recent };
         for (const key of changed) {
           const points = series[key] ?? [];
-          const kept = withAnchor(points, at - old.window.duration);
+          const kept = withAnchor(points, at - old.window.duration - metrics[key].interval * 3500);
           const p = incoming[key]!;
           if (kept.at(-1)?.[0] === at) kept.pop();
           kept.push(p);
@@ -180,7 +181,7 @@ export function useStation(period: Period) {
             )
               points = [before, ...points];
             points = merge(points, result.step ? tail.filter((p) => p[0] > result.until) : tail);
-            if (padded) points = withAnchor(points, cutoff);
+            if (padded) points = withAnchor(points, cutoff - metrics[key].interval * 3500);
             if (result.step) result.recent[key] = merge(result.recent[key] ?? [], tail).slice(-12) as Point[];
           }
           result.series[key] = points;
@@ -221,7 +222,31 @@ export function useStation(period: Period) {
     if (!interval) return point[0] >= (gaps.at(-1)?.[1] ?? 0);
     return now - point[0] < Math.max(10000, 3000 * interval);
   };
+  function display(key: Key, tick: number) {
+    const points = history.recent[key];
+    const interval = metrics[key].interval;
+    if (
+      !interval ||
+      history.window.fixed ||
+      !fresh(key) ||
+      !points?.length ||
+      points.at(-1)![0] !== latest[key]?.[0]
+    )
+      return;
+    let clock = clocks.get(key);
+    if (!clock) {
+      clock = playback(interval * 1000);
+      clocks.set(key, clock);
+    }
+    const start = Math.max(
+      status.since ?? 0,
+      gaps.at(-1)?.[1] ?? 0,
+      key === "distance" ? (latest.presence?.[0] ?? 0) : 0,
+    );
+    return clock(points, start, serverNow(tick), tick);
+  }
   return {
+    display,
     latest: { ...latest, distance },
     ...history,
     query,

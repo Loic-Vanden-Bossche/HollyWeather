@@ -488,16 +488,6 @@ optgroup {
 .digits {
   text-align: right;
   display: inline-block;
-  animation-name: appear;
-  animation-timing-function: ease-out;
-}
-@keyframes appear {
-  from {
-    opacity: 0.68;
-  }
-  to {
-    opacity: 1;
-  }
 }
 .reading small {
   font-size: 17px;
@@ -891,6 +881,7 @@ input[type="checkbox"] {
   .instruments {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  .card:last-child:nth-child(odd),
   .instrument-column:last-child {
     grid-column: 1 / -1;
   }
