@@ -1,44 +1,56 @@
-import { useState, useMemo } from "react";
+import { useMemo } from "react";
 import dynamic from "next/dynamic";
-import { ArrowDownRight, ArrowUpRight, ChevronDown, Download, Maximize2, Minus } from "lucide-react";
-import { instruments, keys, metrics, periods, type Key, type Period, type Point } from "@hollyweather/shared";
+import {
+  ArrowDownRight,
+  ArrowUpRight,
+  BookOpen,
+  ChevronDown,
+  ChevronRight,
+  Info,
+  Lightbulb,
+  Maximize2,
+  Minus,
+} from "lucide-react";
+import { instruments, keys, metrics, type Key, type Bucket, type Point } from "@hollyweather/shared";
+import { Range } from "./range";
 import type { Station } from "../use-station";
-import { color, download, format, menu, short, styles, time } from "../metrics";
+import { color, format, menu, short, styles, time } from "../metrics";
+import { lowerBound } from "../plot/series";
+import { plotStyle } from "../plot/style";
+import { guides } from "../metric-guides";
 import type { Open, View } from "../model";
 
 const Chart = dynamic(() => import("./chart"), { ssr: false, loading: () => <div className="plot" /> });
-const empty: Point[] = [];
+type Points = (Point | Bucket)[];
+const empty: Points = [];
 function usePoints(station: Station, metric: Key) {
   const all = station.series[metric] ?? empty;
-  const cutoff = station.now - station.duration;
-  const first = all.findIndex(([at]) => at >= cutoff);
-  return useMemo(() => (first < 0 ? empty : first ? all.slice(first) : all), [first, all]);
+  const cutoff = station.window.fixed ? 0 : station.now - station.window.duration;
+  const first = lowerBound(all, cutoff);
+  return useMemo(() => (first === all.length ? empty : first ? all.slice(first) : all), [first, all]);
 }
 
-type RangeProps = { station: Station; setPeriod: (period: Period) => void; only?: Key };
-export function Range({ station, setPeriod, only }: RangeProps) {
+function Value({ metric, value, animate }: { metric: Key; value?: number; animate: boolean }) {
+  const text = format(metric, value);
+  const unit = metrics[metric].unit;
+  const reserve = plotStyle.slots[unit] ?? format(metric, 22);
   return (
-    <div className="range flex items-center">
-      <div className="segments flex" role="group" aria-label="Période des graphiques">
-        {(Object.keys(periods) as Period[]).map((p) => (
-          <button key={p} aria-pressed={p === station.period} onClick={() => setPeriod(p)}>
-            {p}
-          </button>
-        ))}
-      </div>
-      <button
-        title="Exporter en CSV"
-        aria-label="Exporter en CSV"
-        className="download icon-btn"
-        onClick={() => download(station.series, station.now - station.duration, only)}
-      >
-        <Download size={18} />
-      </button>
-    </div>
+    <>
+      <span className="digit-slot" data-reserve={reserve}>
+        <span
+          className="digits"
+          style={{ animationDuration: animate ? plotStyle.digits + "ms" : "0ms" }}
+          key={text}
+        >
+          {text}
+        </span>
+      </span>{" "}
+      <small>{unit}</small>
+    </>
   );
 }
 
-function Delta({ metric, points }: { metric: Key; points: Point[] }) {
+function Delta({ metric, points }: { metric: Key; points: Points }) {
   if (points.length < 2) return null;
   const delta = Number((points.at(-1)![1] - points[0][1]).toFixed(metrics[metric].decimals));
   const Arrow = delta === 0 ? Minus : delta > 0 ? ArrowUpRight : ArrowDownRight;
@@ -51,12 +63,19 @@ function Delta({ metric, points }: { metric: Key; points: Point[] }) {
   );
 }
 
-export function Card({ item, station, options, open }: View & Open & { item: (typeof menu)[number] }) {
-  const [key, choose] = useState<Key>(item.options[0]);
-  const { icon: Icon, color: tint } = styles[key];
+export function Card({
+  item,
+  station,
+  options,
+  update,
+  open,
+}: View & Open & { item: (typeof menu)[number] }) {
+  const id = item.options[0];
+  const key = options.cards[id] ?? id;
+  const { icon: Icon } = styles[key];
   const points = usePoints(station, key);
-  const value = station.latest[key]?.[1];
-  const unit = metrics[key].unit;
+  const value = station.window.fixed ? points.at(-1)?.[1] : station.latest[key]?.[1];
+  const latest = station.latest[key];
   return (
     <article className="panel card" style={color(key)}>
       <div className="card-title flex items-center">
@@ -71,7 +90,7 @@ export function Card({ item, station, options, open }: View & Open & { item: (ty
             <select
               aria-label={"Mesure · " + item.title}
               value={key}
-              onChange={(event) => choose(event.target.value as Key)}
+              onChange={(event) => update({ cards: { ...options.cards, [id]: event.target.value as Key } })}
             >
               {item.options.map((k) => (
                 <option value={k} key={k}>
@@ -94,43 +113,79 @@ export function Card({ item, station, options, open }: View & Open & { item: (ty
       </div>
       <div className="card-data flex items-center justify-between">
         <button className="reading" onClick={() => open(key)}>
-          <span key={value}>{format(key, value)}</span> <small>{unit}</small>
+          <Value metric={key} value={value} animate={options.animate} />
         </button>
-        {station.fresh(key) ? (
+        {station.window.fixed || station.fresh(key) ? (
           <Delta metric={key} points={points} />
         ) : (
-          <span className="stale">{value !== undefined ? "Dernier relevé" : "En attente"}</span>
+          <span className="stale">{latest ? "Relevé à " + time(latest[0]) : "En attente"}</span>
         )}
       </div>
-      <Chart
-        metric={key}
-        color={tint}
-        data={points}
-        duration={station.duration}
-        light={options.light}
-        animate={options.animate}
-      />
+      <Chart metric={key} data={points} station={station} options={options} />
+      {guides[key].hint && (
+        <button
+          className="metric-hint flex items-center"
+          onClick={() => open(key)}
+          aria-label={`Comprendre la mesure · ${metrics[key].label}. ${guides[key].hint}`}
+        >
+          <Info size={15} />
+          {guides[key].hint}
+          <ChevronRight className="ml-auto" size={15} />
+        </button>
+      )}
     </article>
   );
 }
 
-type DetailsProps = View & RangeProps & { metric: Key; select: (key: Key) => void; modal?: boolean };
-export function Details({ station, metric, select, options, setPeriod, modal }: DetailsProps) {
+function MetricGuide({ metric }: { metric: Key }) {
+  const { definition, interpretation, source } = guides[metric];
+  return (
+    <section className="metric-guide" aria-label={`Comprendre la mesure · ${metrics[metric].label}`}>
+      <div>
+        <h3>
+          <BookOpen size={16} />
+          Ce que mesure le capteur
+        </h3>
+        <p>{definition}</p>
+        {source && (
+          <a href={source.url} target="_blank" rel="noreferrer">
+            {source.name}
+          </a>
+        )}
+      </div>
+      <div>
+        <h3>
+          <Lightbulb size={16} />
+          Comment lire la courbe
+        </h3>
+        <p>{interpretation}</p>
+      </div>
+    </section>
+  );
+}
+
+type DetailsProps = View & { metric: Key; select: (key: Key) => void; modal?: boolean };
+export function Details({ station, metric, select, options, update, modal }: DetailsProps) {
   const points = usePoints(station, metric);
-  const stats = useMemo(() => {
+  const { stats, count } = useMemo(() => {
     let min = Infinity,
       max = -Infinity,
-      total = 0;
-    for (const [, value] of points) {
-      min = Math.min(min, value);
-      max = Math.max(max, value);
-      total += value;
+      total = 0,
+      count = 0;
+    for (const point of points) {
+      min = Math.min(min, point[2] ?? point[1]);
+      max = Math.max(max, point[3] ?? point[1]);
+      total += point[4] ?? point[1];
+      count += point[5] ?? 1;
     }
-    return points.length ? [min, total / points.length, max] : [];
+    return { stats: count ? [min, total / count, max] : [], count };
   }, [points]);
   const { device, unit, interval } = metrics[metric];
-  const { color: tint, icon: Icon } = styles[metric];
-  const value = station.latest[metric];
+  const { icon: Icon } = styles[metric];
+  const value = station.window.fixed ? points.at(-1) : station.latest[metric];
+  const recent = (station.recent[metric] ?? []).filter(
+    (p) => station.window.fixed || p[0] >= station.now - station.window.duration,
+  );
   return (
     <div className="detail" style={color(metric)}>
       <div className="tool flex items-center justify-between">
@@ -154,14 +209,23 @@ export function Details({ station, metric, select, options, setPeriod, modal }: 
             ))}
           </select>
         </label>
-        <Range station={station} setPeriod={setPeriod} only={metric} />
+        <Range station={station} options={options} update={update} only={metric} />
       </div>
       <div className={modal ? "" : "panel focus-chart"}>
+        <MetricGuide metric={metric} />
         <div className="stats flex items-center">
           <div>
-            <p>{station.fresh(metric) ? "Valeur actuelle" : "Dernier relevé"}</p>
+            <p>
+              {!station.window.fixed && station.fresh(metric)
+                ? "Valeur actuelle"
+                : value
+                  ? "Relevé à " + time(value[0])
+                  : metric === "distance" && !station.window.fixed
+                    ? "Aucune distance valide"
+                    : "Dernier relevé"}
+            </p>
             <strong>
-              {format(metric, value?.[1])} <small>{unit}</small>
+              <Value metric={metric} value={value?.[1]} animate={options.animate} />
             </strong>
           </div>
           {interval ? (
@@ -173,39 +237,39 @@ export function Details({ station, metric, select, options, setPeriod, modal }: 
             ))
           ) : (
             <div>
-              <p>Changements</p>
-              <strong>{points.length}</strong>
+              <p>États reçus</p>
+              <strong>{count}</strong>
             </div>
           )}
         </div>
-        <Chart
-          big
-          metric={metric}
-          color={tint}
-          data={points}
-          duration={station.duration}
-          light={options.light}
-          animate={options.animate}
-        />
+        <Chart big metric={metric} data={points} station={station} options={options} />
         <div className="details-meta flex justify-between">
           <span>
             {device} · {interval ? "environ " + interval + " s" : "sur changement d’état"}
           </span>
           <span>
-            {points.length.toLocaleString("fr-FR")} relevé{points.length === 1 ? "" : "s"}
+            {station.step > 0 && "Dernière valeur par tranche · "}
+            {count.toLocaleString("fr-FR")} relevé{count === 1 ? "" : "s"}
           </span>
         </div>
+        <details className="chart-reading">
+          <summary>
+            {interval ? "Comment lire les statistiques ?" : "Comment lire les états du radar ?"}
+          </summary>
+          <p>
+            {interval
+              ? "Le minimum et le maximum sont les deux extrêmes de la période. La moyenne donne le même poids à chaque relevé. Sur les cartes, la flèche compare le dernier point visible au premier."
+              : "Le radar envoie un relevé quand son état change. Un palier haut correspond à « Oui », un palier bas à « Non ». Le compteur indique le nombre de relevés reçus, indépendamment du nombre de personnes."}
+            {station.step > 0 &&
+              " La courbe garde la dernière valeur de chaque tranche de temps. Les statistiques utilisent tous les relevés, même ceux qui ne sont pas visibles sur la courbe."}
+          </p>
+        </details>
       </div>
-      {device === "INMP441" && (
-        <p className="note">
-          Niveau numérique en dBFS. Le micro n’est pas calibré en dB SPL. Aucun son n’est enregistré.
-        </p>
-      )}
       {!modal && (
         <section className="panel records">
           <h2>Derniers relevés</h2>
-          {!points.length && <p>Aucun relevé sur cette période.</p>}
-          {points
+          {!station.loading && !points.length && <p>Aucun relevé sur cette période.</p>}
+          {recent
             .slice(-12)
             .reverse()
             .map(([at, v]) => (

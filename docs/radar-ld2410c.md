@@ -179,6 +179,78 @@ L’ESP32 était également joignable en Wi-Fi. La tension au radar n’a
 pas été relevée pendant cet essai. La présence immobile et le retour
 à l’absence restent à vérifier séparément.
 
+## Contrôle de la distance en station
+
+Le firmware filtre les distances avant la publication MQTT. Il faut une cible
+présente et une distance positive et finie. Le serveur vérifie la présence
+dans la session en cours. L’interface masque une distance dès la perte de
+présence, à la déconnexion ou après 10 s sans nouvelle distance. Les anciennes
+mesures restent dans les exports.
+
+**Observation du 25 décembre 2026.** Lors de l’essai de sortie de champ,
+29,9 secondes ont séparé une distance de 31 cm de la mesure suivante de 30 cm.
+L’interface a retiré la distance puis l’a réaffichée. L’état de présence
+est resté actif pendant l’essai.
+
+Un intervalle sans distance ne prouve pas l’absence, le pilote peut
+ignorer les valeurs identiques.
+
+## Réglage de la chambre du 25 décembre 2026
+
+**Mesures avant réglage.** Pendant 50 s de chambre vide, les 499 relevés
+à 100 ms ont tous dépassé le seuil de mouvement de la zone la plus proche
+(`g0`). Son énergie variait de 69 à 85 sur 100, avec une médiane de 77.
+Aucun autre seuil de mouvement ou de présence statique n’a été dépassé
+sur cette période. La cause physique de cet écho reste inconnue.
+
+**Réglage enregistré dans le LD2410C.** Le seuil de mouvement `g0` est
+passé de 50 à 92, soit 7 points au-dessus du maximum observé à vide.
+La valeur a été relue après redémarrage du radar. La portée maximale
+reste à la zone 8 en mouvement et en statique, avec un délai d’absence
+de 5 s. Voici les valeurs relues, dans l’ordre des zones.
+
+| Seuil | g0 | g1 | g2 | g3 | g4 | g5 | g6 | g7 | g8 |
+|---|---|---|---|---|---|---|---|---|---|
+| Mouvement | 92 | 50 | 40 | 30 | 20 | 15 | 15 | 15 | 15 |
+| Statique | 0 | 0 | 40 | 40 | 30 | 30 | 20 | 20 | 20 |
+
+Le mode ingénierie a été désactivé et `station-wifi.yaml` réinstallé.
+Le firmware courant ne réécrit aucun seuil au démarrage. Pour annuler
+ce réglage sur ce module, remettre uniquement `g0.move_threshold` à 50.
+En cas de déplacement ou de remplacement du radar, mesurer à nouveau
+les neuf zones à vide puis en présence d’une personne.
+
+**Deuxième sortie, après le réglage matériel.** La présence s’est éteinte
+après la sortie. Avant le retour, deux épisodes de 14,1 s et 9,9 s ont
+été enregistrés sans distance positive sur le serveur. La cause de ces
+deux épisodes n’a pas été établie.
+
+**Confirmation dans le firmware.** Pour chaque nouvelle cible, la station
+attend une distance positive et finie fournie pendant cette détection
+avant de publier la présence, le mouvement ou la présence statique. La
+confirmation intervient avant la limitation des distances à une par seconde.
+La perte de cible efface la confirmation. Une distance inchangée ou
+l’absence de nouvelle distance ne suffit pas à éteindre une présence
+déjà confirmée.
+
+**Simulation sur l’historique.** Sur l’heure se terminant à 21 h 23 min 27 s
+(heure locale), 12 des 14 épisodes contenaient une distance positive.
+Le critère écarte les deux épisodes du deuxième essai et conserve le retour,
+dont la première distance a été enregistrée 7 ms après le signal de présence.
+Ces délais sont ceux du serveur. L’historique ne contient ni les trames UART
+brutes ni les distances filtrées avant publication.
+
+**Contrôle après installation.** Après validation, compilation et transfert
+vérifié de `station-wifi.yaml` sur COM5, les 20 lectures de l’API espacées
+d’une seconde ont toutes indiqué une présence et une distance. Six ont
+indiqué une présence statique sans mouvement.
+
+**Limites.** La confirmation supplémentaire reste à vérifier en chambre
+vide. Un écho avec distance valide peut encore être accepté. Une cible
+sans distance valide dès l’entrée peut être manquée jusqu’à la première
+distance positive. La précision des distances reste à comparer avec une
+référence physique.
+
 - [Manuel et caractéristiques Hi-Link du LD2410C](https://www.hlktech.com/en/Goods-239.html)
 - [Broches de l’ESP32-S3-DevKitC-1](https://docs.espressif.com/projects/esp-idf/en/v5.2/esp32s3/hw-reference/esp32s3/user-guide-devkitc-1-v1.0.html#header-block)
 - [Connexions internes d’une breadboard](https://learn.sparkfun.com/tutorials/how-to-use-a-breadboard/all)

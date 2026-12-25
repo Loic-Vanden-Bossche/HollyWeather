@@ -9,7 +9,6 @@
   "dependencies": {
     "@fontsource-variable/inter": "^5.2.0",
     "@hollyweather/shared": "workspace:*",
-    "echarts": "^6.0.0",
     "lucide-react": "^0.577.0",
     "next": "^16.0.0",
     "react": "^19.2.0",

@@ -14,12 +14,14 @@
     "@nestjs/core": "^11.1.0",
     "@nestjs/platform-express": "^11.1.0",
     "mqtt": "^5.18.1",
+    "pg": "^8.23.1",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2",
     "serialport": "^13.0.0"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
+    "@types/pg": "^8",
     "tsc-watch": "^7.2.1",
     "typescript": "~5.9.3"
   }

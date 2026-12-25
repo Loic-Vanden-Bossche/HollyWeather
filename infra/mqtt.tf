@@ -12,7 +12,11 @@ resource "kubernetes_config_map_v1" "broker" {
       keyfile /mqtt/tls.key
       password_file /mqtt/passwords
       acl_file /config/acl
-      persistence false
+      persistence true
+      persistence_location /data/
+      autosave_interval 30
+      queue_qos0_messages true
+      max_queued_messages 20000
       log_dest stdout
       log_type error
       log_type warning
@@ -80,6 +84,10 @@ resource "kubernetes_deployment_v1" "broker" {
             limits   = { cpu = "300m", memory = "64Mi" }
           }
           volume_mount {
+            name       = "data"
+            mount_path = "/data"
+          }
+          volume_mount {
             name       = "config"
             mount_path = "/config"
             read_only  = true
@@ -88,6 +96,12 @@ resource "kubernetes_deployment_v1" "broker" {
             name       = "credentials"
             mount_path = "/mqtt"
             read_only  = true
+          }
+        }
+        volume {
+          name = "data"
+          persistent_volume_claim {
+            claim_name = kubernetes_persistent_volume_claim_v1.storage["broker"].metadata[0].name
           }
         }
         volume {
@@ -125,6 +139,16 @@ resource "kubernetes_service_v1" "broker" {
   }
 }
 
+variable "station_iot_ip" {
+  type        = string
+  description = "Adresse IPv4 de la station sur le réseau IoT"
+  default     = null
+  validation {
+    condition     = var.station_iot_ip == null || can(cidrnetmask("${var.station_iot_ip}/32"))
+    error_message = "Indiquer une adresse IPv4 seule."
+  }
+}
+
 resource "kubernetes_network_policy_v1" "broker" {
   metadata {
     name      = local.broker
@@ -136,6 +160,12 @@ resource "kubernetes_network_policy_v1" "broker" {
     ingress {
       from {
         ip_block { cidr = var.station_cidr }
+      }
+      dynamic "from" {
+        for_each = var.station_iot_ip[*]
+        content {
+          ip_block { cidr = "${from.value}/32" }
+        }
       }
       from {
         pod_selector { match_labels = local.app_labels }

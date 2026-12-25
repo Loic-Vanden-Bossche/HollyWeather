@@ -19,6 +19,15 @@ resource "kubernetes_network_policy_v1" "dashboard" {
     }
     egress {
       to {
+        pod_selector { match_labels = local.db_labels }
+      }
+      ports {
+        protocol = "TCP"
+        port     = "5432"
+      }
+    }
+    egress {
+      to {
         pod_selector { match_labels = local.broker_labels }
       }
       ports {

@@ -3,14 +3,15 @@ import { readFileSync } from "node:fs";
 import { connect } from "mqtt";
 import { Subject } from "rxjs";
 import { SerialPort, ReadlineParser } from "serialport";
-import type { Status, StreamEvent, Values } from "@hollyweather/shared";
+import { currentDistance, type Status, type StreamEvent, type Values } from "@hollyweather/shared";
+import { Postgres } from "../storage/postgres";
 import { Store } from "../storage/readings.store";
 import { parseLine } from "./serial.parser";
 import { parseMqtt, mqttPrefix } from "./mqtt.parser";
 
 @Injectable()
 export class StationService implements OnModuleInit, OnModuleDestroy {
-  readonly store = new Store();
+  readonly store = new Store(undefined, process.env.PGHOST ? new Postgres() : undefined);
   readonly events = new Subject<StreamEvent>();
   readonly status: Status = {
     port: process.env.MQTT_URL ? "Wi-Fi · MQTT" : process.env.SERIAL_PORT || "COM5",
@@ -21,13 +22,15 @@ export class StationService implements OnModuleInit, OnModuleDestroy {
   private cleanup?: () => void;
   private timers: NodeJS.Timeout[] = [];
 
-  onModuleInit() {
-    this.timers.push(
-      setInterval(() => this.publishStatus(), 5000),
-      setInterval(() => this.store.prune(), 300000),
-    );
+  async onModuleInit() {
+    const sync = () => this.store.flush().catch(() => console.error("Synchronisation PostgreSQL différée"));
     if (process.env.MQTT_URL) this.startMqtt(process.env.MQTT_URL);
     else this.startSerial();
+    await sync();
+    this.timers.push(
+      setInterval(() => this.publishStatus(), 5000),
+      setInterval(sync, 2000),
+    );
   }
 
   private publishStatus() {
@@ -42,8 +45,25 @@ export class StationService implements OnModuleInit, OnModuleDestroy {
     this.publishStatus();
   }
 
+  get latest() {
+    const latest = { ...this.store.latest };
+    if (!currentDistance(latest, this.status.since, Date.now())) delete latest.distance;
+    return latest;
+  }
+
   private ingest(values: Values) {
-    const frame = { at: Date.now(), values };
+    if (values.distance !== undefined) {
+      const { presence } = this.store.latest;
+      const since = this.status.since;
+      const detected =
+        values.presence ?? (since !== null && presence && presence[0] >= since ? presence[1] : 0);
+      if (!this.status.open || detected !== 1 || !Number.isFinite(values.distance) || values.distance <= 0) {
+        values = { ...values };
+        delete values.distance;
+        if (!Object.keys(values).length) return;
+      }
+    }
+    const frame = { at: Math.max(Date.now(), (this.status.last ?? 0) + 1), values };
     this.store.append(frame);
     this.status.last = frame.at;
     this.events.next({ type: "sample", frame });
@@ -54,9 +74,11 @@ export class StationService implements OnModuleInit, OnModuleDestroy {
       username: process.env.MQTT_USERNAME,
       password: process.env.MQTT_PASSWORD,
       ca: process.env.MQTT_CA_FILE ? readFileSync(process.env.MQTT_CA_FILE) : undefined,
+      clientId: "hollyweather-history",
+      clean: false,
       reconnectPeriod: 1500,
     });
-    client.on("connect", () => client.subscribe(mqttPrefix + "/#"));
+    client.on("connect", () => client.subscribe(mqttPrefix + "/#", { qos: 1 }));
     client.on("close", () => this.setOnline(false));
     client.on("error", () => this.setOnline(false));
     client.on("message", (topic, body, packet) => {
@@ -65,7 +87,8 @@ export class StationService implements OnModuleInit, OnModuleDestroy {
         return;
       }
       const values = parseMqtt(topic, body.toString(), packet.retain);
-      if (this.status.open && values) this.ingest(values);
+      // Une session persistante peut livrer des mesures avant le statut de la station.
+      if (values && (this.status.open || !packet.retain)) this.ingest(values);
     });
     this.cleanup = () => client.end(true);
   }
@@ -101,6 +124,6 @@ export class StationService implements OnModuleInit, OnModuleDestroy {
     this.timers.forEach(clearInterval);
     this.events.complete();
     this.cleanup?.();
-    this.store.close();
+    return this.store.close();
   }
 }

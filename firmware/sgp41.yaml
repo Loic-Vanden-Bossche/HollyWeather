@@ -1,11 +1,16 @@
+substitutions:
+  # Montage de banc sans ALPSTUGA. station.yaml remplace les deux sources ensemble.
+  sgp_temperature: ambient_temperature
+  sgp_humidity: ambient_humidity
+
 sensor:
   - platform: sgp4x
     i2c_id: environmental_bus
     address: 0x59
     update_interval: 15s
     compensation:
-      temperature_source: ambient_temperature
-      humidity_source: ambient_humidity
+      temperature_source: ${sgp_temperature}
+      humidity_source: ${sgp_humidity}
     voc_index:
       name: Indice COV
       state_topic: hollyweather/v1/measure/voc

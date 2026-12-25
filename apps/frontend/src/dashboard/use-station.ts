@@ -1,129 +1,243 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  Key,
+  currentDistance,
   keys,
-  Latest,
-  Period,
-  periods,
-  Series,
-  Status,
-  StreamEvent,
   metrics,
+  periods,
+  type Key,
+  type Latest,
+  type Period,
+  type ChartHistory,
+  type Status,
+  type StreamEvent,
+  type Series,
+  type Point,
 } from "@hollyweather/shared";
+import { readSeries } from "./history";
+import { merge, withAnchor, type Gap } from "./plot/series";
+
+function windowFor(period: Period) {
+  const fixed = typeof period === "object";
+  const duration = fixed ? period.until - period.from : periods[period] * 1000;
+  const query = fixed ? `from=${period.from}&until=${period.until}` : "seconds=" + periods[period];
+  return { fixed, duration, query, period };
+}
+
+type Display = ChartHistory & { window: ReturnType<typeof windowFor> };
+const day = 86400000;
+// Même tolérance que pour le découpage en tronçons continus.
+const margin = Math.max(...keys.map((key) => metrics[key].interval)) * 3500;
 
 export function useStation(period: Period) {
+  const requested = windowFor(period);
+  const { query, duration, fixed } = requested;
   const [latest, setLatest] = useState<Latest>({});
-  const [series, setSeries] = useState<Series>({});
+  const [history, setHistory] = useState<Display>({
+    series: {},
+    recent: {},
+    step: 0,
+    until: 0,
+    window: requested,
+  });
+  const [loading, setLoading] = useState(true);
   const [status, setStatus] = useState<Status>({ port: "", open: false, last: null, since: null });
   const [connected, setConnected] = useState(false);
   const [failed, setFailed] = useState(false);
   const [now, setNow] = useState(0);
   const [historyFailed, setHistoryFailed] = useState(false);
   const [connection, setConnection] = useState(0);
-  const duration = periods[period] * 1000;
-  const windowSize = useRef(duration);
-  const serverClockOffset = useRef(0);
-  useEffect(() => {
-    windowSize.current = duration;
-  }, [duration]);
+  const [gaps, setGaps] = useState<Gap[]>([]);
+  const pending = useRef<Series | null>(null);
+  const offset = useRef<number | null>(null);
+  const serverNow = useCallback(
+    (at = performance.now()) => (offset.current === null ? Date.now() : at + offset.current),
+    [],
+  );
+  const snapshot = useRef<Latest>({});
+  const hold = useRef<Latest>({});
 
   useEffect(() => {
-    setNow(Date.now());
-    const clock = window.setInterval(() => setNow(Date.now() - serverClockOffset.current), 1000);
-    return () => clearInterval(clock);
-  }, []);
-
-  useEffect(() => {
+    setNow(serverNow());
+    const timer = setInterval(() => setNow(serverNow()), 1000);
     const source = new EventSource("/api/stream");
+    let online = false;
+    function availability(open: boolean, at: number) {
+      if (online === open) return;
+      online = open;
+      setGaps((old) => {
+        if (!open) return [...old, [at, Infinity]];
+        if (old.at(-1)?.[1] !== Infinity) return old;
+        return [...old.slice(0, -1), [old.at(-1)![0], at]];
+      });
+    }
     source.onerror = () => {
+      availability(false, serverNow());
       setConnected(false);
       setFailed(true);
     };
     source.onmessage = ({ data }) => {
       const message: StreamEvent = JSON.parse(data);
-      const sentAt = message.type === "sample" ? message.frame.at : message.at;
-      if (Number.isFinite(sentAt)) {
-        serverClockOffset.current = Date.now() - sentAt;
-        setNow(sentAt);
-      }
+      const sent = message.type === "sample" ? message.frame.at : message.at;
+      // Les petits retards réseau ne doivent pas faire reculer toutes les courbes.
+      const receive = performance.now();
+      const estimate = sent - receive;
+      if (
+        offset.current === null ||
+        message.type === "snapshot" ||
+        Math.abs(estimate - offset.current) > 1000
+      )
+        offset.current = estimate;
+      else offset.current = Math.max(offset.current, estimate);
+      setNow(serverNow());
       setConnected(true);
       setFailed(false);
       if (message.type !== "sample") {
         setStatus(message.status);
+        availability(message.status.open, sent);
         if (message.type === "snapshot") {
+          snapshot.current = message.latest;
+          hold.current = { ...message.latest };
           setLatest(message.latest);
           setConnection((n) => n + 1);
         }
         return;
       }
       const { at, values } = message.frame;
-      const cutoff = at - windowSize.current;
       const incoming: Latest = {};
-      for (const key of Object.keys(values) as Key[]) incoming[key] = [at, values[key]!];
-      setStatus((previous) => ({ ...previous, last: at }));
-      setLatest((previous) => ({ ...previous, ...incoming }));
-      setSeries((previous) => {
-        const next = { ...previous };
-        for (const key of Object.keys(incoming) as Key[]) {
-          const points = previous[key] ?? [];
-          const first = points.findIndex((p) => p[0] >= cutoff);
-          const retained = first < 0 ? [] : points.slice(first);
-          retained.push(incoming[key]!);
-          next[key] = retained;
+      const changed = Object.keys(values) as Key[];
+      for (const key of changed) {
+        const point: Point = [at, values[key]!];
+        incoming[key] = point;
+        if (!metrics[key].interval && snapshot.current[key]) hold.current[key] = snapshot.current[key];
+        if (pending.current) (pending.current[key] ??= []).push(point);
+      }
+      setStatus((old) => ({ ...old, last: at }));
+      snapshot.current = { ...snapshot.current, ...incoming };
+      setLatest(snapshot.current);
+      setHistory((old) => {
+        if (old.window.fixed) return old;
+        const series = { ...old.series },
+          recent = { ...old.recent };
+        for (const key of changed) {
+          const points = series[key] ?? [];
+          const kept = withAnchor(points, at - old.window.duration);
+          const p = incoming[key]!;
+          if (kept.at(-1)?.[0] === at) kept.pop();
+          kept.push(p);
+          series[key] = kept;
+          recent[key] = [...(recent[key] ?? []).slice(-11), p];
         }
-        return next;
+        return { ...old, series, recent };
       });
     };
-    return () => source.close();
-  }, []);
+    return () => {
+      source.close();
+      clearInterval(timer);
+    };
+  }, [serverNow]);
 
   useEffect(() => {
-    if (!connection) return;
     const controller = new AbortController();
     let retry: number;
     const load = async () => {
+      const queue: Series = {};
+      pending.current = fixed ? null : queue;
       try {
-        const response = await fetch("/api/history?seconds=" + periods[period], {
+        const raw = duration <= day;
+        const until = Math.floor(serverNow());
+        const padded = raw && !fixed && offset.current !== null;
+        const range = padded ? `from=${until - duration - margin}&until=${until}` : query;
+        const response = await fetch((raw ? "/api/history?" : "/api/chart?") + range, {
           signal: controller.signal,
           cache: "no-store",
         });
-        if (!response.ok) throw new Error();
-        const result: Series = await response.json();
+        if (!response.ok) throw Error();
+        const payload = raw ? await readSeries(response, duration, controller.signal) : await response.json();
         if (controller.signal.aborted) return;
-        setHistoryFailed(false);
-        setSeries((current) => {
-          // Préserver les événements reçus pendant la requête historique.
-          const merged: Series = {};
-          for (const key of keys) {
-            const past = result[key] ?? [];
-            const end = past.at(-1)?.[0] ?? Date.now() - serverClockOffset.current - duration;
-            merged[key] = [...past, ...(current[key] ?? []).filter((p) => p[0] > end)];
+        const result: ChartHistory = raw
+          ? {
+              series: payload,
+              step: 0,
+              recent: {},
+              until: typeof period === "object" ? period.until : serverNow(),
+            }
+          : payload;
+        const cutoff = serverNow() - duration;
+        for (const key of keys) {
+          let points = result.series[key] ?? [];
+          if (!fixed) {
+            const tail = queue[key] ?? [];
+            const last = snapshot.current[key];
+            if (last && (!metrics[key].interval || last[0] >= cutoff) && last[0] > (points.at(-1)?.[0] ?? 0))
+              points = [...points, last];
+
+            const before = hold.current[key];
+            if (
+              !metrics[key].interval &&
+              before &&
+              before[0] < cutoff &&
+              before[0] < (points[0]?.[0] ?? Infinity)
+            )
+              points = [before, ...points];
+            points = merge(points, result.step ? tail.filter((p) => p[0] > result.until) : tail);
+            if (padded) points = withAnchor(points, cutoff);
+            if (result.step) result.recent[key] = merge(result.recent[key] ?? [], tail).slice(-12) as Point[];
           }
-          return merged;
-        });
+          result.series[key] = points;
+          if (!result.step) result.recent[key] = points.slice(-12) as Point[];
+        }
+        pending.current = null;
+        setHistory({ ...result, window: windowFor(period) });
+        setHistoryFailed(false);
+        setLoading(false);
+        if (!fixed && !raw) retry = window.setTimeout(load, 60000);
       } catch {
         if (!controller.signal.aborted) {
+          pending.current = null;
           setHistoryFailed(true);
           retry = window.setTimeout(load, 5000);
         }
       }
     };
-    void load();
+    setLoading(true);
+    setHistoryFailed(false);
+    load();
     return () => {
       controller.abort();
+      pending.current = null;
       clearTimeout(retry);
     };
-  }, [connection, period, duration]);
+  }, [connection, query, serverNow]);
 
   const live = connected && status.open && !!status.last && now - status.last < 10000;
+  const distance = live
+    ? currentDistance(latest, Math.max(status.since ?? Infinity, gaps.at(-1)?.[1] ?? 0), now)
+    : undefined;
   const fresh = (key: Key) => {
+    if (key === "distance") return !!distance;
     const point = latest[key];
-    if (!live || !point) return false;
+    if (!live || !point || point[0] < (status.since ?? 0)) return false;
     const interval = metrics[key].interval;
-    if (interval === 0) return point[0] >= (status.since ?? 0);
+    if (!interval) return point[0] >= (gaps.at(-1)?.[1] ?? 0);
     return now - point[0] < Math.max(10000, 3000 * interval);
   };
-  return { latest, series, status, now, live, fresh, connected, failed, historyFailed, period, duration };
+  return {
+    latest: { ...latest, distance },
+    ...history,
+    query,
+    fixed,
+    loading,
+    status,
+    now,
+    live,
+    fresh,
+    connected,
+    failed,
+    historyFailed,
+    period,
+    duration,
+    serverNow,
+    gaps,
+  };
 }
-
 export type Station = ReturnType<typeof useStation>;

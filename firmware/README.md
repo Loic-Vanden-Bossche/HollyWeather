@@ -1,5 +1,14 @@
 # Phase 1 — Mise en service de l’ESP32-S3
 
+> **Station déployée le 25 décembre 2026.** La configuration complète est
+> `station-wifi.yaml`. Les commandes de phase 1 plus bas utilisent le montage
+> de banc et ne doivent pas servir à redéployer la station complète.
+> Validation, compilation et transfert vérifié par COM5. Les deux sources
+> du SGP41 dans le code généré sont celles de l’ALPSTUGA. Après redémarrage,
+> les relevés COV et NOₓ et les distances positives ont repris sur MQTT.
+> Voir les contrôles du [SGP41](../docs/sgp41.md) et du
+> [radar](../docs/radar-ld2410c.md).
+
 Ce guide décrit le firmware de la phase 1 avec les journaux sur UART0.
 Pour le firmware actuel et son choix de connecteur de journaux, voir
 [le guide du radar](../docs/radar-ld2410c.md#firmware).

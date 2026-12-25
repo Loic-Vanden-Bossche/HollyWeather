@@ -15,7 +15,7 @@ import {
   Ruler,
   type LucideIcon,
 } from "lucide-react";
-import { keys, metrics, type Key, type Series } from "@hollyweather/shared";
+import { metrics, type Key } from "@hollyweather/shared";
 
 const particles = { color: "#b198ff", icon: Sparkles };
 const audio = { color: "#63b6ff", icon: AudioLines };
@@ -86,26 +86,6 @@ const date = new Intl.DateTimeFormat("fr-FR", {
 });
 export const time = (ms: number, seconds = true) => (ms ? (seconds ? clock : minute).format(ms) : "—");
 export const today = (ms: number) => (ms ? date.format(ms) : "");
-
-export function download(series: Series, start: number, only?: Key) {
-  const rows = ["Horodatage UTC;Capteur;Mesure;Valeur;Unité"];
-  for (const key of only ? [only] : keys) {
-    const { device, label, unit } = metrics[key];
-    for (const [at, value] of series[key] ?? []) {
-      if (at >= start)
-        rows.push(
-          [new Date(at).toISOString(), device, label, String(value).replace(".", ","), unit].join(";"),
-        );
-    }
-  }
-  const link = document.createElement("a");
-  link.href = URL.createObjectURL(
-    new Blob(["\uFEFF" + rows.join("\r\n")], { type: "text/csv;charset=utf-8" }),
-  );
-  link.download = "hollyweather-" + (only ? only + "-" : "") + new Date().toISOString().slice(0, 10) + ".csv";
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(link.href), 5000);
-}
 
 export function color(key: Key) {
   return { "--tint": styles[key].color } as CSSProperties;

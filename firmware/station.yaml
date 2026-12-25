@@ -1,3 +1,7 @@
+substitutions:
+  sgp_temperature: alpstuga_temperature
+  sgp_humidity: alpstuga_humidity
+
 packages:
   station: !include hollyweather.yaml
 
@@ -31,11 +35,17 @@ star_injector:
     state_topic: hollyweather/v1/measure/co2
     retain: false
   temperature:
+    id: alpstuga_temperature
     name: ALPSTUGA Temperature
+    filters:
+      - timeout: 30s
     state_topic: hollyweather/v1/measure/ikeaTemp
     retain: false
   humidity:
+    id: alpstuga_humidity
     name: ALPSTUGA Humidity
+    filters:
+      - timeout: 30s
     state_topic: hollyweather/v1/measure/ikeaHumidity
     retain: false
   frame_errors:

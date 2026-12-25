@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Check, Radio, X } from "lucide-react";
 import { time } from "../metrics";
-import { defaults, type Options, type View } from "../model";
+import { defaults, type View } from "../model";
 
 export function Modal({ title, close, children }: { title: string; close: () => void; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -32,7 +32,7 @@ export function Modal({ title, close, children }: { title: string; close: () => 
   );
 }
 
-export function Preferences({ station, options, save }: View & { save: (opt: Options) => void }) {
+export function Preferences({ station, options, update, close }: View & { close: () => void }) {
   const [room, setRoom] = useState(options.room);
   const [animate, setAnimate] = useState(options.animate);
   return (
@@ -40,7 +40,8 @@ export function Preferences({ station, options, save }: View & { save: (opt: Opt
       className="settings"
       onSubmit={(e) => {
         e.preventDefault();
-        save({ ...options, room: room.trim() || defaults.room, animate });
+        update({ room: room.trim() || defaults.room, animate });
+        close();
       }}
     >
       <label>
@@ -64,7 +65,7 @@ export function Preferences({ station, options, save }: View & { save: (opt: Opt
                 ? "Réception en direct"
                 : "En attente de mesures"}
         </p>
-        <p>Dernière réception à {time(station.status.last ?? 0)} · Historique local de 24 h</p>
+        <p>Dernière réception à {time(station.status.last ?? 0)}</p>
       </div>
       <button className="submit flex items-center" type="submit">
         <Check size={18} /> Enregistrer

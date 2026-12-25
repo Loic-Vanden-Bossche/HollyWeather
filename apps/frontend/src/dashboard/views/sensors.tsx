@@ -10,7 +10,7 @@ export function Instruments({ station, open }: { station: Station } & Open) {
     <>
       <div className="section-title">
         <h1>Capteurs</h1>
-        <p>Les sept modules de la station · {keys.length} mesures et états</p>
+        <p>{keys.length} mesures et états · Sélectionne une ligne pour découvrir comment lire sa courbe.</p>
       </div>
       <div className="instruments grid">
         {columns.map((column) => (
@@ -43,7 +43,11 @@ export function Instruments({ station, open }: { station: Station } & Open) {
                           {label}
                           <small>
                             {!point
-                              ? "En attente"
+                              ? key === "distance" &&
+                                station.fresh("presence") &&
+                                station.latest.presence?.[1] === 0
+                                ? "Aucune cible"
+                                : "En attente"
                               : (stale ? "Dernier relevé à " : !interval ? "Changement à " : "Mesure à ") +
                                 time(point[0])}
                           </small>

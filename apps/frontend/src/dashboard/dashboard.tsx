@@ -1,46 +1,40 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Clock3 } from "lucide-react";
-import type { Key, Period } from "@hollyweather/shared";
+import type { Key } from "@hollyweather/shared";
 import { Modal, Preferences } from "./components/dialogs";
 import { Header } from "./components/header";
 import { Details } from "./components/readings";
 import { time } from "./metrics";
-import { defaults, type Options } from "./model";
+import { usePreferences } from "./use-preferences";
 import { useStation } from "./use-station";
 import { Overview } from "./views/overview";
 import { Instruments } from "./views/sensors";
 
 export default function Dashboard() {
-  const [page, change] = useState(0);
-  const [period, setPeriod] = useState<Period>("5 min");
-  const [options, setOptions] = useState(defaults);
+  const { options, update, storageFailed } = usePreferences();
+  const { page, period, historyKey } = options;
   const [modal, setModal] = useState<Key | "settings" | null>(null);
-  const [historyKey, setHistoryKey] = useState<Key>("co2");
   const station = useStation(period);
 
-  useEffect(() => {
-    const saved = localStorage.getItem("hollyweather");
-    if (saved) setOptions({ ...defaults, ...JSON.parse(saved) });
-  }, []);
-  function save(next: Options) {
-    setOptions(next);
-    localStorage.setItem("hollyweather", JSON.stringify(next));
-    setModal(null);
-  }
-  const view = { station, options, open: setModal };
+  const view = { station, options, update, open: setModal };
   return (
     <div className={"app" + (options.light ? " light" : "")}>
       <Header
         station={station}
         page={page}
-        change={change}
+        change={(page) => update({ page })}
         light={options.light}
-        toggle={() => save({ ...options, light: !options.light })}
+        toggle={() => update({ light: !options.light })}
         settings={() => setModal("settings")}
       />
       <main className="wrap">
+        {storageFailed && (
+          <div role="status" className="warning">
+            Stockage local indisponible. Les réglages restent actifs jusqu’au rechargement de la page.
+          </div>
+        )}
         {(station.failed || station.connected) && !station.live && (
           <div role="status" className="warning">
             {!station.connected
@@ -57,16 +51,16 @@ export default function Dashboard() {
           </div>
         )}
         {page === 0 ? (
-          <Overview {...view} setPeriod={setPeriod} />
+          <Overview {...view} />
         ) : page === 1 ? (
           <Instruments {...view} />
         ) : (
           <>
             <div className="section-title">
               <h1>Historique</h1>
-              <p>Explore les mesures des dernières 24 heures.</p>
+              <p>Explore les mesures par capteur et par période.</p>
             </div>
-            <Details {...view} setPeriod={setPeriod} metric={historyKey} select={setHistoryKey} />
+            <Details {...view} metric={historyKey} select={(historyKey) => update({ historyKey })} />
           </>
         )}
         <footer className="flex items-center justify-between">
@@ -79,9 +73,9 @@ export default function Dashboard() {
       {modal && (
         <Modal title={modal === "settings" ? "Réglages" : "Détail des mesures"} close={() => setModal(null)}>
           {modal === "settings" ? (
-            <Preferences {...view} save={save} />
+            <Preferences {...view} close={() => setModal(null)} />
           ) : (
-            <Details modal {...view} setPeriod={setPeriod} metric={modal} select={setModal} />
+            <Details modal {...view} metric={modal} select={setModal} />
           )}
         </Modal>
       )}

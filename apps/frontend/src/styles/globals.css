@@ -281,6 +281,14 @@ main {
   color: #e8f0f3;
   letter-spacing: -0.02em;
 }
+.climate-source {
+  display: block;
+  margin-top: 5px;
+  font-size: 10px;
+  font-weight: 580;
+  letter-spacing: 0.09em;
+  color: #b6d6d1;
+}
 .old {
   display: block;
   font-size: 11px;
@@ -444,7 +452,6 @@ optgroup {
   margin-left: auto;
   width: 30px;
   height: 30px;
-  margin-right: -6px;
   color: var(--sub);
   flex-shrink: 0;
 }
@@ -459,9 +466,30 @@ optgroup {
   line-height: 1.18;
   white-space: nowrap;
 }
-.reading span {
+.reading,
+.stats strong,
+.climate-number,
+.delta {
+  font-variant-numeric: tabular-nums;
+}
+.digit-slot {
+  display: inline-grid;
+  white-space: nowrap;
+  vertical-align: baseline;
+}
+.digit-slot:before,
+.digits {
+  grid-area: 1/1;
+}
+.digit-slot:before {
+  content: attr(data-reserve);
+  visibility: hidden;
+}
+.digits {
+  text-align: right;
   display: inline-block;
-  animation: appear 0.24s ease;
+  animation-name: appear;
+  animation-timing-function: ease-out;
 }
 @keyframes appear {
   from {
@@ -496,28 +524,61 @@ optgroup {
 }
 .plot {
   position: relative;
+  height: clamp(124px, 9.5vw, var(--plot-height, 136px));
   width: 100%;
-  height: clamp(116px, 9.1vw, 137px);
+  isolation: isolate;
 }
-.canvas {
-  position: absolute;
-  inset: 0 0 22px;
+.plot canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y;
+  cursor: crosshair;
+  border-radius: 6px;
 }
-.ticks {
+.plot canvas:focus-visible {
+  outline: 2px solid var(--mint);
+  outline-offset: 3px;
+}
+.plot-tooltip,
+.plot-loading,
+.plot-single {
   position: absolute;
-  inset: auto 0 0;
-  display: flex;
-  justify-content: space-between;
-  color: var(--sub);
+  pointer-events: none;
   font-size: 11.5px;
+  line-height: 1.55;
   font-variant-numeric: tabular-nums;
+}
+.plot-tooltip {
+  top: 1px;
+  left: 0;
+  white-space: pre-line;
+  max-width: 100%;
+  background: var(--panel);
+  border: 1px solid color-mix(in srgb, var(--tint) 45%, var(--line));
+  border-radius: 9px;
+  padding: 6px 10px;
+  color: var(--text);
+  box-shadow: 0 3px 12px #0001;
+}
+.plot-loading,
+.plot-single {
+  top: 1px;
+  right: 10px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--dim);
 }
 .pending {
   position: absolute;
-  inset: 24% 0 auto;
+  top: 38%;
+  left: 0;
+  right: 0;
   text-align: center;
   font-size: 13px;
   color: var(--dim);
+  pointer-events: none;
 }
 footer {
   color: var(--sub);
@@ -655,16 +716,75 @@ p,
   font-size: 15px;
   color: var(--dim);
 }
-.large {
-  height: clamp(235px, 35vh, 410px);
+.plot.large {
+  height: clamp(245px, 35vh, var(--plot-height, 340px));
 }
-.large .ticks {
-  left: 50px;
-}
-.details-meta,
-.note {
+.details-meta {
   margin-top: 22px;
   font-size: 13px;
+}
+.metric-hint {
+  width: 100%;
+  margin: 13px 0 -7px;
+  padding: 11px 0 5px;
+  border-top: 1px solid var(--line);
+  gap: 8px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--dim);
+  text-align: left;
+}
+.metric-hint svg:first-child,
+.metric-guide h3 svg {
+  color: color-mix(in srgb, var(--tint) 75%, var(--text));
+}
+.light :is(.metric-hint svg:first-child, .metric-guide h3 svg) {
+  color: color-mix(in srgb, var(--tint) 48%, var(--text));
+}
+.metric-hint:hover,
+.chart-reading summary:hover {
+  color: var(--text);
+}
+.metric-guide {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+  gap: 16px 26px;
+  padding: 16px 18px;
+  margin-bottom: 20px;
+  border: 1px solid color-mix(in srgb, var(--tint) 16%, var(--line));
+  background: color-mix(in srgb, var(--tint) 5%, var(--panel));
+  border-radius: 14px;
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+.metric-guide h3 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 5px;
+  font-weight: 620;
+}
+.metric-guide p {
+  color: color-mix(in srgb, var(--dim) 60%, var(--text));
+}
+.metric-guide a {
+  display: inline-block;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--dim);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.chart-reading {
+  margin-top: 12px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.chart-reading summary {
+  color: var(--dim);
+  cursor: pointer;
+  padding-block: 4px;
+  width: fit-content;
 }
 dialog {
   width: min(94vw, 830px);
@@ -674,7 +794,7 @@ dialog {
   border-radius: 22px;
   background: var(--panel);
 }
-dialog:has(form) {
+dialog:has(> .dialog-content > form) {
   width: min(94vw, 450px);
 }
 dialog::backdrop {
@@ -946,8 +1066,8 @@ input[type="checkbox"] {
   .reading {
     font-size: 32px;
   }
-  .ticks {
-    font-size: 11px;
+  .segments button {
+    white-space: nowrap;
   }
   .focus-chart,
   .records,
@@ -1038,7 +1158,7 @@ input[type="checkbox"] {
     gap: 0;
     padding: 8px;
   }
-  .climate-label svg {
+  .climate-label svg:first-child {
     display: none;
   }
   .climate-number {
@@ -1064,4 +1184,132 @@ input[type="checkbox"] {
     animation: none !important;
     transition: none !important;
   }
+}
+.tool {
+  flex-wrap: wrap;
+}
+.calendar-button,
+.resume,
+.quick-periods button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 41px;
+  border-radius: 11px;
+  border: 1px solid var(--line);
+  padding: 6px 12px;
+  background: var(--panel);
+  font-size: 13px;
+  font-weight: 550;
+  color: var(--dim);
+}
+.calendar-button:hover,
+.quick-periods button:hover,
+.resume:hover {
+  background: var(--soft);
+  color: var(--text);
+}
+.calendar-button[aria-pressed="true"],
+.quick-periods [aria-pressed="true"],
+.resume {
+  background: var(--mint-bg);
+  color: var(--mint);
+}
+.quick-periods {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.date-picker {
+  gap: 15px;
+}
+.date-picker p {
+  color: var(--dim);
+  font-size: 13px;
+}
+.date-picker input {
+  color-scheme: dark;
+  min-width: 0;
+}
+.light .date-picker input {
+  color-scheme: light;
+}
+.date-picker [role="alert"] {
+  color: #f39467;
+  font-size: 13px;
+}
+.date-picker button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.range .download,
+.calendar-button svg {
+  flex-shrink: 0;
+}
+@media (max-width: 720px) {
+  .range {
+    gap: 6px;
+  }
+  .calendar-button,
+  .resume {
+    padding: 5px 8px;
+    font-size: 12px;
+  }
+  .calendar-button[aria-pressed="false"] span {
+    display: none;
+  }
+  .segments {
+    min-width: 0;
+  }
+  .range .segments button {
+    white-space: nowrap;
+    flex: auto;
+    padding-inline: 2px;
+    font-size: 11px;
+  }
+  .details-meta {
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+}
+
+.export-settings {
+  gap: 18px;
+  font-size: 14px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.export-settings select {
+  display: block;
+  width: 100%;
+  margin-top: 7px;
+  padding: 10px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--text);
+  text-overflow: ellipsis;
+}
+.export-settings .segments {
+  margin-top: 7px;
+  background: var(--bg);
+}
+.export-settings .segments button {
+  flex: 1;
+  padding: 8px 4px;
+}
+.export-settings p {
+  margin-top: 10px;
+  line-height: 1.55;
+  color: var(--dim);
+  font-size: 13px;
+}
+.notebook-link {
+  color: var(--mint);
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 550;
+}
+.notebook-link:hover {
+  text-decoration: underline;
 }

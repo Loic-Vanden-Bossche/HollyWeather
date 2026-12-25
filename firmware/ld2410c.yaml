@@ -13,29 +13,48 @@ ld2410:
 binary_sensor:
   - platform: ld2410
     has_target:
-      name: Présence
-      state_topic: hollyweather/v1/measure/presence
+      id: radar_target
+      internal: true
+      # Le pilote traite la cible avant la distance de la même trame.
+      filters: []
+      trigger_on_initial_state: true
       on_state:
-        - logger.log:
-            tag: radar
-            format: "Presence = %s"
-            args: ['x ? "oui" : "non"']
+        - lambda: |-
+            if (!x || !id(radar_presence).has_state()) id(radar_presence).publish_state(false);
     has_moving_target:
-      name: Présence en mouvement
-      state_topic: hollyweather/v1/measure/moving
-      on_state:
-        - logger.log:
-            tag: radar
-            format: "Mouvement = %s"
-            args: ['x ? "oui" : "non"']
+      id: radar_moving
+      internal: true
     has_still_target:
-      name: Présence statique
-      state_topic: hollyweather/v1/measure/still
-      on_state:
-        - logger.log:
-            tag: radar
-            format: "Statique = %s"
-            args: ['x ? "oui" : "non"']
+      id: radar_still
+      internal: true
+
+  - platform: template
+    id: radar_presence
+    name: Présence
+    state_topic: hollyweather/v1/measure/presence
+    on_state:
+      - logger.log:
+          tag: radar
+          format: "Presence = %s"
+          args: ['x ? "oui" : "non"']
+  - platform: template
+    name: Présence en mouvement
+    state_topic: hollyweather/v1/measure/moving
+    lambda: return id(radar_presence).state && id(radar_moving).state;
+    on_state:
+      - logger.log:
+          tag: radar
+          format: "Mouvement = %s"
+          args: ['x ? "oui" : "non"']
+  - platform: template
+    name: Présence statique
+    state_topic: hollyweather/v1/measure/still
+    lambda: return id(radar_presence).state && id(radar_still).state;
+    on_state:
+      - logger.log:
+          tag: radar
+          format: "Statique = %s"
+          args: ['x ? "oui" : "non"']
 
 sensor:
   - platform: ld2410
@@ -43,6 +62,14 @@ sensor:
       name: Distance de détection
       state_topic: hollyweather/v1/measure/distance
       retain: false
+      filters:
+        - lambda: |-
+            if (!id(radar_target).state || !std::isfinite(x) || x <= 0) return {};
+            // Une distance confirme l'entrée. Le radar déduplique ensuite les
+            // distances identiques, seule la perte de cible termine la présence.
+            if (!id(radar_presence).state) id(radar_presence).publish_state(true);
+            return x;
+        - throttle: 1s
       on_value:
         - logger.log:
             tag: radar

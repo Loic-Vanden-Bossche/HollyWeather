@@ -45,6 +45,22 @@ resource "kubernetes_deployment_v1" "dashboard" {
             name           = "http"
             container_port = 3000
           }
+          dynamic "env" {
+            for_each = local.pg_env
+            content {
+              name  = env.key
+              value = env.value
+            }
+          }
+          env {
+            name = "PGPASSWORD"
+            value_from {
+              secret_key_ref {
+                name = local.db_name
+                key  = "password"
+              }
+            }
+          }
           env {
             name  = "MQTT_URL"
             value = "mqtts://${local.broker}.${local.namespace}.svc.cluster.local:8883"

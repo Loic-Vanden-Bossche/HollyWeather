@@ -1,8 +1,15 @@
-import { MapPin, Radar } from "lucide-react";
-import { metrics, type Period } from "@hollyweather/shared";
-import { Card, Range } from "../components/readings";
+import { Info, MapPin, Radar } from "lucide-react";
+import { metrics } from "@hollyweather/shared";
+import { Range } from "../components/range";
+import { Card } from "../components/readings";
 import { format, menu, styles, time, today } from "../metrics";
 import type { Open, View } from "../model";
+
+const climate = [
+  ["ikeaTemp", "Température", "ALPSTUGA"],
+  ["ikeaHumidity", "Humidité", "ALPSTUGA"],
+  ["pressure", "Pression", "BMP280"],
+] as const;
 
 function Hero({ station, options, open }: View & Open) {
   const { latest, now, live, fresh } = station;
@@ -23,48 +30,58 @@ function Hero({ station, options, open }: View & Open) {
         </div>
       </div>
       <div className="climate flex">
-        {(["temperature", "humidity", "pressure"] as const).map((key) => {
+        {climate.map(([key, label, source]) => {
           const { icon: Icon } = styles[key];
           return (
-            <button key={key} onClick={() => open(key)} title={"Détail · " + metrics[key].device}>
+            <button key={key} onClick={() => open(key)} title={"Comprendre la mesure · " + source}>
               <div className="climate-label flex items-center">
                 <Icon size={18} />
-                {metrics[key].label}
+                {label}
+                <Info size={13} />
               </div>
               <div className="climate-number">
                 {format(key, latest[key]?.[1])}
                 <small>{metrics[key].unit}</small>
               </div>
-              {!fresh(key) && latest[key] && <span className="old">Dernier relevé</span>}
+              <span className="climate-source">{source}</span>
+              {!fresh(key) && (
+                <span className="old">{latest[key] ? "Relevé à " + time(latest[key][0]) : "En attente"}</span>
+              )}
             </button>
           );
         })}
       </div>
       <button
         className="occupancy flex items-center"
-        onClick={() => open(distance ? "distance" : "presence")}
+        title="Comprendre la détection du radar"
+        onClick={() => open(detected && distance ? "distance" : "presence")}
       >
         <Radar size={19} />
         {!live || presence === undefined
-          ? distance
-            ? "Distance radar"
-            : "Radar en attente"
+          ? "Radar en attente"
           : detected
             ? "Présence détectée"
             : "Aucune présence"}
-        {presence !== 0 && distance !== undefined && distance > 0 && " · " + distance + " cm"}
+        {detected && distance !== undefined && " · " + distance + " cm"}
+        <Info size={14} />
       </button>
     </section>
   );
 }
 
-export function Overview({ setPeriod, ...view }: View & Open & { setPeriod: (period: Period) => void }) {
+export function Overview(view: View & Open) {
   return (
     <>
       <Hero {...view} />
       <div className="tool overview flex items-center justify-between">
-        <h2>Mesures en direct</h2>
-        <Range station={view.station} setPeriod={setPeriod} />
+        <h2>
+          {view.station.window.fixed
+            ? "Mesures de la période"
+            : view.station.live
+              ? "Mesures en direct"
+              : "Dernières mesures"}
+        </h2>
+        <Range {...view} />
       </div>
       <div className="cards grid">
         {menu.map((item) => (

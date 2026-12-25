@@ -52,12 +52,24 @@ identifié le composant comme un **SGP41**. Le pilote a terminé sa
 stabilisation de 90 échantillons, puis publié **COV = 18, 18 et 19** et
 **NOx = 1** sur trois relevés espacés de 15 secondes.
 
-La compensation est configurée avec `ambient_temperature` et
+La compensation du premier essai était configurée avec `ambient_temperature` et
 `ambient_humidity`, les deux mesures fournies par l’AHT20. Le package
 est inclus dans le firmware principal, dont la compilation a produit
 le même identifiant de configuration que le firmware testé. Le radar, les mesures I²C
 existantes, les niveaux sonores et le Wi-Fi ont continué à répondre.
 Ces premières valeurs servent à valider la lecture des indices.
+
+## Station avec ALPSTUGA
+
+Dans `station.yaml` et `station-wifi.yaml`, les deux entrées du SGP41 sont
+`alpstuga_temperature` et `alpstuga_humidity`. Elles proviennent du SEN63C.
+Si une entrée cesse de remonter pendant 30 s, elle devient indisponible.
+Le pilote ESPHome 2026.12.2 utilise alors 25 °C pour une température absente
+ou 50 % pour une humidité absente. La lecture suivante rétablit la compensation
+mesurée. Le montage de banc autonome garde les entrées AHT20.
+
+Les indices publiés avant le changement restent dans l’historique.
+Le changement de source ne constitue pas un étalonnage des gaz.
 
 - [Fiche technique Sensirion SGP41](https://sensirion.com/media/documents/5FE8673C/61E96F50/Sensirion_Gas_Sensors_Datasheet_SGP41.pdf)
 - [Composant SGP4x dans ESPHome](https://esphome.io/components/sensor/sgp4x/)
