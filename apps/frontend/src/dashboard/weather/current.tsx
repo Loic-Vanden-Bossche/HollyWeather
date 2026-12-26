@@ -13,6 +13,8 @@ import {
 import type { Place, Weather } from "./data";
 import { SkyIcon, condition } from "./sky";
 import { Panorama } from "./panorama";
+import { landscape } from "./landscape";
+import type { SolarPosition } from "./solar";
 import { RadarMap } from "./radar";
 import { onScreen } from "../components/motion";
 import { calendar, local, value, heading } from "./format";
@@ -21,6 +23,7 @@ export type WeatherView = { weather: Weather; now: number; animate: boolean };
 type Props = Omit<WeatherView, "weather"> & {
   weather?: Weather;
   place: Place;
+  sun: SolarPosition;
   light: boolean;
   passive: boolean;
   loading: boolean;
@@ -32,6 +35,7 @@ type Props = Omit<WeatherView, "weather"> & {
 export const Current = memo(function Current({
   weather: w,
   place,
+  sun,
   animate,
   now,
   passive,
@@ -44,7 +48,8 @@ export const Current = memo(function Current({
 }: Props) {
   const cur = w?.current;
   const today = w && calendar(w, now)[0];
-  const day = cur?.is_day === 1;
+  const scene = useMemo(() => landscape(sun, cur), [sun, cur]);
+  const day = sun.day;
   const city = (
     <>
       <MapPin size={21} />
@@ -56,8 +61,8 @@ export const Current = memo(function Current({
   const stamp = w ? local(cur?.time, w.timezone) : "";
   return (
     <>
-      <section className="wx-current" ref={onScreen}>
-        <Panorama day={day} code={cur?.weather_code ?? null} />
+      <section className="wx-current" data-light={scene.bright ? "day" : "night"} ref={onScreen}>
+        <Panorama scene={scene} />
         <div className="wx-city">
           <h1>
             {passive ? (
@@ -81,7 +86,10 @@ export const Current = memo(function Current({
             </button>
           )}
         </div>
-        <div className="wx-date">
+        <div
+          className="wx-date"
+          title={`Soleil ${sun.rising ? "montant" : "descendant"} · Hauteur ${value(sun.elevation, "°", 1)} · Azimut ${value(sun.azimuth, "°")} ${heading(sun.azimuth)}`}
+        >
           {w ? (
             <>
               {local(now, w.timezone, "full")} · {local(now, w.timezone)}{" "}

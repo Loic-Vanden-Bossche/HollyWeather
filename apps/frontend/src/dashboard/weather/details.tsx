@@ -2,6 +2,7 @@ import { memo, useEffect, useId, useRef, type CSSProperties } from "react";
 import { Flower2, Gauge, Leaf, Orbit, Sun, Wind } from "lucide-react";
 import type { Air, Day, Weather } from "./data";
 import type { WeatherView } from "./current";
+import type { SolarPosition } from "./solar";
 import { calendar, duration, heading, local, value } from "./format";
 import "./details.css";
 
@@ -149,7 +150,7 @@ function WindPanel({ weather, day }: Today) {
   );
 }
 
-function SunPanel({ weather, day, now }: Today & { now: number }) {
+function SunPanel({ weather, day, now, sun }: Today & { now: number; sun: SolarPosition }) {
   const { timezone, current } = weather;
   const rise = day?.sunrise;
   const set = day?.sunset;
@@ -221,6 +222,8 @@ function SunPanel({ weather, day, now }: Today & { now: number }) {
         </p>
       </div>
       <dl className="wx-detail-facts wx-detail-rule">
+        <Fact label="Hauteur du Soleil" reading={value(sun.elevation, "°", 1)} />
+        <Fact label="Azimut solaire" reading={`${value(sun.azimuth, "°")} ${heading(sun.azimuth)}`} />
         <Fact label="Indice UV" reading={value(current.uv_index, "", 1)} />
         <Fact label="UV max. du jour" reading={value(day?.uv_index_max, "", 1)} />
         <Fact label="Rayonnement" reading={value(current.shortwave_radiation, " W/m²")} />
@@ -426,13 +429,18 @@ function AirComposition({ air }: { air?: Air }) {
   );
 }
 
-export const DetailsWeather = memo(function DetailsWeather({ weather, now, animate }: WeatherView) {
+export const DetailsWeather = memo(function DetailsWeather({
+  weather,
+  now,
+  animate,
+  sun,
+}: WeatherView & { sun: SolarPosition }) {
   const ref = useDetailMotion();
   const day = calendar(weather, now)[0];
   return (
     <div ref={ref} className={animate ? "wx-detail wx-detail-motion" : "wx-detail"}>
       <WindPanel weather={weather} day={day} />
-      <SunPanel weather={weather} day={day} now={now} />
+      <SunPanel weather={weather} day={day} now={now} sun={sun} />
       <Atmosphere weather={weather} />
       <AirIndex weather={weather} />
       <AirComposition air={weather.air} />

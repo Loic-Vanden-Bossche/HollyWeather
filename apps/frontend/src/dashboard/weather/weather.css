@@ -288,6 +288,67 @@
   letter-spacing: -0.025em;
 }
 
+/* La lumière du paysage dépend du Soleil, même si le tableau de bord est en thème sombre. */
+.wx-current[data-light="day"] {
+  color: #0c2b43;
+  background: #d3e6ee;
+}
+.wx-current[data-light="day"] .wx-reading {
+  text-shadow: 0 1px 9px #f4fbff66;
+}
+.wx-current[data-light="day"] :is(.wx-date, .wx-extremes, .wx-reading span, .wx-glass span) {
+  color: #1b3c55;
+}
+.wx-current[data-light="day"] .wx-update {
+  background: #f3fbff96;
+  border-color: #ffffff9e;
+}
+.wx-current[data-light="day"] .wx-update:hover {
+  background: #f6fcffe6;
+}
+.wx-current[data-light="day"] .wx-glass {
+  background: #eef9ffca;
+  border-color: #ffffffa6;
+  box-shadow: 0 4px 18px #164c6412;
+}
+.wx-current[data-light="day"] .wx-glass > div + div {
+  border-color: #2f516c38;
+}
+.wx-current[data-light="day"] .wx-glass svg {
+  color: #156089;
+}
+.wx-current[data-light="day"] .wx-stale {
+  color: #713509;
+}
+.wx-current[data-light="day"] .hw-sky-edge {
+  stroke: #668bb265;
+  stroke-width: 1.5;
+}
+.wx-current[data-light="day"] .hw-sky-ice {
+  stroke: #257ab9;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wx-current,
+  .wx-current
+    :is(
+      .wx-glass,
+      .wx-glass > div,
+      .wx-glass span,
+      .wx-glass svg,
+      .wx-reading,
+      .wx-date,
+      .wx-extremes,
+      .wx-reading span,
+      .wx-stale
+    ) {
+    transition:
+      color 1.6s ease,
+      background-color 1.6s ease,
+      border-color 1.6s ease,
+      text-shadow 1.6s ease;
+  }
+}
+
 .wx-room {
   display: grid;
   grid-template-columns: 1.22fr repeat(6, minmax(0, 1fr));

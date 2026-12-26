@@ -1,15 +1,25 @@
 import { memo } from "react";
+import type { landscape } from "./landscape";
 import "./panorama.css";
 
+type Scene = ReturnType<typeof landscape>;
+
 // Deux exemplaires de chaque strate se relaient sur exactement une largeur de paysage.
-function SkyLayers({ day, code }: { day: boolean; code: number }) {
-  const covered = code >= 3;
-  const mist = code === 45 || code === 48;
+function SkyLayers({ scene }: { scene: Scene }) {
+  const { stars, glowX, glowY, glowOpacity, cloudSpeed } = scene;
   return (
     <>
-      <ellipse className="wx-horizon" cx="564" cy="147" rx="253" ry="155" fill="url(#wx-glow)" />
-      {!day && !covered && (
-        <g fill="#fff">
+      <ellipse
+        className="wx-horizon"
+        cx={glowX}
+        cy={glowY}
+        rx="320"
+        ry="174"
+        opacity={glowOpacity}
+        fill="url(#wx-glow)"
+      />
+      {stars > 0 && (
+        <g fill="#fff" opacity={stars}>
           {[0, 1, 2].map((layer) => (
             <g key={layer} className="wx-starlight" style={{ animationDelay: -1.7 * layer + "s" }}>
               {Array.from({ length: 30 }, (_, j) => {
@@ -29,8 +39,8 @@ function SkyLayers({ day, code }: { day: boolean; code: number }) {
           <path className="wx-meteor" opacity="0" d="M602 25l55-18-51 20Z" fill="url(#wx-trail)" />
         </g>
       )}
-      <g fill="url(#wx-cloud-silver)" opacity={covered ? 0.56 : code ? 0.42 : 0.13}>
-        <g className="wx-high-clouds">
+      <g fill="url(#wx-cloud-silver)" opacity={scene.cirrus}>
+        <g className="wx-high-clouds" style={{ animationDuration: 69 / cloudSpeed + "s" }}>
           <g id="wx-cirrus">
             <path d="M12 73Q80 52 132 54Q196 7 284 47Q328 42 356 63L443 77Q214 92 12 73Z" />
             <path d="M386 106Q426 88 491 87Q565 41 640 86Q687 80 749 99Q626 117 386 106Z" />
@@ -39,8 +49,8 @@ function SkyLayers({ day, code }: { day: boolean; code: number }) {
           <use href="#wx-cirrus" x="760" />
         </g>
       </g>
-      <g opacity={covered ? 0.8 : code ? 0.51 : 0.14}>
-        <g className="wx-low-clouds">
+      <g opacity={scene.cumulus}>
+        <g className="wx-low-clouds" style={{ animationDuration: 37 / cloudSpeed + "s" }}>
           <g id="wx-cumulus" fill="url(#wx-cloud-shadow)">
             <path d="M9 115Q39 97 91 93Q114 72 149 80Q207 37 262 84Q312 80 335 101Q401 100 429 118Q234 142 9 115Z" />
             <path d="M363 54Q404 39 471 38Q502 13 533 21Q566 -4 610 22Q646 21 666 39Q724 41 747 55Q594 77 363 54Z" />
@@ -49,17 +59,17 @@ function SkyLayers({ day, code }: { day: boolean; code: number }) {
           <use href="#wx-cumulus" x="760" />
         </g>
       </g>
-      <g opacity={mist ? 0.65 : covered ? 0.3 : 0.16}>
-        <g className="wx-haze">
+      <g opacity={scene.haze}>
+        <g className="wx-haze" style={{ animationDuration: 27 / cloudSpeed + "s" }}>
           <path
             id="wx-stratus"
-            fill={day ? "#f5fcff" : "#c0dbff"}
+            fill={scene.cloudTop}
             d="M16 156Q119 140 166 144Q225 134 303 151L359 154Q188 165 16 156Z M402 167Q542 143 676 159L748 166Z M298 90Q348 81 408 89L506 92Z"
           />
           <use href="#wx-stratus" x="760" />
         </g>
       </g>
-      <g fill="none" stroke="url(#wx-trail)" strokeLinecap="round" strokeWidth="1.25">
+      <g opacity={scene.gusts} fill="none" stroke="url(#wx-trail)" strokeLinecap="round" strokeWidth="1.25">
         <path className="wx-gust" opacity="0" d="M529 104q44-9 101-5t84-4m-155 15q36-6 69-2" />
         <path className="wx-gust wx-gust-low" opacity="0" d="M626 140q63-10 115 0t89 2m-183 4q34-4 63 0" />
       </g>
@@ -106,52 +116,43 @@ const ripples = [0, 1, 2].map((layer) =>
 );
 
 // Illustration vectorielle de la vallée et du fleuve. Le ciel change avec la météo.
-export const Panorama = memo(function Panorama({ day, code }: { day: boolean; code: number | null }) {
-  const wet = code != null && code >= 51;
-  const overcast = code != null && code >= 3;
-  const snow = code != null && ((code >= 71 && code <= 77) || code === 85 || code === 86);
-  const sky = day
-    ? overcast
-      ? ["#344f6d", "#84a1b6", "#d1dce0"]
-      : ["#145697", "#43a7e5", "#fae2b9"]
-    : overcast
-      ? ["#0c1932", "#284361", "#8298b0"]
-      : ["#0c1942", "#274e96", "#f39985"];
+export const Panorama = memo(function Panorama({ scene }: { scene: Scene }) {
+  const { sky, lamps, bright, glowX } = scene;
   return (
     <svg className="wx-art" viewBox="0 0 760 340" preserveAspectRatio="none" aria-hidden="true">
       <defs>
         <linearGradient id="wx-day" x2="0" y2="1">
           <stop stopColor={sky[0]} />
-          <stop offset=".48" stopColor={sky[1]} />
-          <stop offset=".74" stopColor={sky[2]} />
+          <stop offset=".37" stopColor={sky[1]} />
+          <stop offset=".62" stopColor={sky[2]} />
           <stop offset="1" stopColor={sky[1]} />
         </linearGradient>
         <linearGradient id="wx-river" x2=".15" y2="1">
           <stop stopColor={sky[2]} />
-          <stop offset=".55" stopColor={sky[1]} />
-          <stop offset="1" stopColor={sky[0]} />
+          <stop offset=".55" stopColor={scene.river} />
+          <stop offset="1" stopColor={scene.woods} />
         </linearGradient>
         <linearGradient id="wx-shade">
-          <stop stopColor="#04142b" stopOpacity=".73" />
-          <stop offset=".5" stopColor="#051938" stopOpacity=".42" />
-          <stop offset=".91" stopColor="#061831" stopOpacity=".04" />
+          <stop stopColor={bright ? "#f2fbff" : "#06152d"} stopOpacity={bright ? 0.72 : 0.61} />
+          <stop offset=".54" stopColor={bright ? "#ecf9ff" : "#06152d"} stopOpacity={bright ? 0.45 : 0.44} />
+          <stop offset=".88" stopColor={bright ? "#ecf9ff" : "#06152d"} stopOpacity="0" />
         </linearGradient>
         <linearGradient id="wx-cloud-silver" x2="0" y2="1">
-          <stop stopColor={day ? "#f6fcff" : "#adcdff"} stopOpacity=".7" />
-          <stop offset="1" stopColor="#abcfff" stopOpacity=".03" />
+          <stop stopColor={scene.cloudTop} stopOpacity=".92" />
+          <stop offset="1" stopColor={scene.cloudTop} stopOpacity=".07" />
         </linearGradient>
         <linearGradient id="wx-cloud-shadow" x2="0" y2="1">
-          <stop stopColor={overcast ? "#132e54" : "#e4f7ff"} stopOpacity=".12" />
-          <stop offset=".78" stopColor={overcast ? "#0e294c" : "#bcdfff"} stopOpacity=".56" />
-          <stop offset="1" stopColor={day ? "#f1fbff" : "#adc8ed"} stopOpacity=".29" />
+          <stop stopColor={scene.cloudTop} stopOpacity=".8" />
+          <stop offset=".81" stopColor={scene.cloudBase} stopOpacity=".61" />
+          <stop offset="1" stopColor={scene.cloudTop} stopOpacity=".26" />
         </linearGradient>
         <linearGradient id="wx-trail">
           <stop stopColor="white" />
           <stop offset="1" stopColor="#cdf2ff" stopOpacity="0" />
         </linearGradient>
         <radialGradient id="wx-glow">
-          <stop stopColor={day && !overcast ? "#fff2bc" : "#b5dfff"} stopOpacity=".65" />
-          <stop offset="1" stopColor="#b5dfff" stopOpacity="0" />
+          <stop stopColor={scene.glow} />
+          <stop offset="1" stopColor={scene.glow} stopOpacity="0" />
         </radialGradient>
         <radialGradient id="wx-lamp">
           <stop stopColor="#fff5c6" />
@@ -163,33 +164,31 @@ export const Panorama = memo(function Panorama({ day, code }: { day: boolean; co
         </pattern>
       </defs>
       <rect width="760" height="340" fill="url(#wx-day)" />
-      <SkyLayers day={day} code={code ?? 0} />
-      <path d="M0 186Q180 123 310 201T525 192Q580 153 647 177T760 160V340H0" fill="#4a668b" opacity=".54" />
-      <path d="M0 208Q143 154 296 201T480 215Q621 179 760 189V340H0" fill="#294968" opacity=".7" />
-      <g fill="#203c57">
+      <SkyLayers scene={scene} />
+      <path
+        d="M0 186Q180 123 310 201T525 192Q580 153 647 177T760 160V340H0"
+        fill={scene.hills}
+        opacity=".68"
+      />
+      <path d="M0 208Q143 154 296 201T480 215Q621 179 760 189V340H0" fill={scene.woods} opacity=".77" />
+      <g fill={scene.town}>
         <path d="M448 239l98-26 57-7 54-15 56 1 47-29v90H448" />
         {Array.from({ length: 28 }, (_, i) => {
           const x = 482 + i * 10,
             y = 225 - i * 1.35 - ((i * i) % 11);
           return (
             <g key={i} transform={"translate(" + x + " " + y + ")"}>
-              <path d="M0 24V0L6 -4L13 0V24" />
-              {(!day || (overcast && i % 3 === 0)) && (
-                <rect
-                  width={i % 3 ? 7 : 12}
-                  y="2"
-                  height="11"
-                  fill="url(#wx-lights)"
-                  opacity={day ? 0.35 : 0.74}
-                />
-              )}
+              <path d="M0 24V0L6 -4L13 0V24" fill={i % 3 ? scene.town : scene.wall} />
+              <path d="M-1 0L6 -5L14 0Z" fill={scene.roof} />
+              <path d="M2 3h2m2 0h2M2 7h2m2 0h2" stroke={scene.roof} strokeWidth="2" />
+              <rect width={i % 3 ? 7 : 12} y="2" height="11" fill="url(#wx-lights)" opacity={lamps * 0.82} />
             </g>
           );
         })}
         <path d="M652 198v-17l10-9v-13h-2l8-26 6 26h-1v16l20 9v14Z" />
-        <path d="M665 167v-6m5 6v-6" stroke="#ffdc9a" />
+        <path d="M665 167v-6m5 6v-6" stroke="#ffdc9a" opacity={lamps} />
       </g>
-      <g fill="url(#wx-lamp)" opacity={day ? 0.55 : 1}>
+      <g fill="url(#wx-lamp)" opacity={lamps}>
         {[0, 1, 2].map((layer) => (
           <g key={layer} className="wx-starlight" style={{ animationDelay: -2.35 * layer + "s" }}>
             {[0, 1, 2, 3].map((i) => {
@@ -200,20 +199,23 @@ export const Panorama = memo(function Panorama({ day, code }: { day: boolean; co
         ))}
       </g>
       <path d="M250 249Q460 220 760 232V340H200" fill="url(#wx-river)" />
-      <g stroke={day ? "#e9ffff" : "#ffe9cc"} strokeWidth="1.45" strokeLinecap="round">
+      <ellipse cx={glowX} cy="293" rx="80" ry="47" opacity={scene.glowOpacity} fill="url(#wx-glow)" />
+      <g stroke={scene.reflection} strokeWidth="1.45" strokeLinecap="round">
         {ripples.map((d, i) => (
           <path key={i} className="wx-wave" d={d} opacity=".6" style={{ animationDelay: -1.25 * i + "s" }} />
         ))}
       </g>
-      <path d="M0 230L355 222L468 226Q652 196 760 214V244Q567 221 431 236L0 273" fill="#122d46" />
-      <g className="wx-traffic" opacity="0">
-        <ellipse rx="12" ry="4" fill="url(#wx-lamp)" />
-        <path d="M-3 0H2" stroke="#fff2cb" strokeLinecap="round" />
+      <path d="M0 230L355 222L468 226Q652 196 760 214V244Q567 221 431 236L0 273" fill={scene.woods} />
+      <g opacity={lamps}>
+        <g className="wx-traffic" opacity="0">
+          <ellipse rx="12" ry="4" fill="url(#wx-lamp)" />
+          <path d="M-3 0H2" stroke="#fff2cb" strokeLinecap="round" />
+        </g>
+        <g className="wx-traffic wx-traffic-back" opacity="0">
+          <path d="M-8 0H1M-22 0h5" stroke="#ffa498" strokeLinecap="round" />
+        </g>
       </g>
-      <g className="wx-traffic wx-traffic-back" opacity="0">
-        <path d="M-8 0H1M-22 0h5" stroke="#ffa498" strokeLinecap="round" />
-      </g>
-      <g fill="none" stroke="#11283e" transform="translate(202 204) skewY(2)">
+      <g fill="none" stroke={scene.bridge} transform="translate(202 204) skewY(2)">
         <path d="M0 35H550" strokeWidth="5" />
         {[0, 1, 2, 3].map((i) => (
           <path
@@ -223,18 +225,18 @@ export const Panorama = memo(function Panorama({ day, code }: { day: boolean; co
             strokeWidth="3"
           />
         ))}
-        {!day && <path d="M0 32H535" stroke="#ffdb92" strokeDasharray="2 12" />}
+        <path d="M0 32H535" stroke="#ffdb92" strokeDasharray="2 12" opacity={lamps} />
       </g>
       <path
         d="M0 196L180 210 246 230 420 258 201 320H0M760 232L650 246 577 266 520 293 412 327 760 340"
-        fill="#0c253b"
+        fill={scene.bank}
       />
       {Array.from({ length: 42 }, (_, i) => (
-        <g key={i} transform={"translate(" + (568 + i * 5) + " " + (282 - i * 1.19) + ")"} fill="#0c253b">
+        <g key={i} transform={"translate(" + (568 + i * 5) + " " + (282 - i * 1.19) + ")"} fill={scene.bank}>
           <ellipse rx={(i % 7) + 5} ry={10 + ((i * 7) % 22)} />
         </g>
       ))}
-      {wet && <Showers snow={snow} code={code} />}
+      {scene.wet && <Showers snow={scene.snow} code={scene.code} />}
       <rect width="760" height="340" fill="url(#wx-shade)" />
     </svg>
   );

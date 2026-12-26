@@ -1,8 +1,23 @@
 /* Distances exprimées dans le repère du SVG, identiques en mode station et navigateur.
    Une animation par plan, sans filtre animé ni minuterie JavaScript. */
 @media (prefers-reduced-motion: no-preference) {
+  .wx-art stop {
+    transition: stop-color 1.6s ease;
+  }
+  .wx-art g,
+  .wx-art path,
+  .wx-art rect,
+  .wx-art ellipse {
+    transition:
+      fill 1.6s ease,
+      stroke 1.6s ease,
+      opacity 1.6s ease;
+  }
   .wx-art .wx-horizon {
-    animation: wx-breathe 7s ease-in-out infinite alternate;
+    transition:
+      cx 2s ease,
+      cy 2s ease,
+      opacity 1.6s ease;
   }
   .wx-art .wx-high-clouds {
     animation: wx-cloud-passage 69s linear -14s infinite;
@@ -53,16 +68,6 @@
 @keyframes wx-cloud-passage {
   to {
     transform: translateX(-760px);
-  }
-}
-@keyframes wx-breathe {
-  from {
-    transform: translateX(76px);
-    opacity: 0.32;
-  }
-  to {
-    transform: translateX(-82px);
-    opacity: 0.85;
   }
 }
 @keyframes wx-glimmer {

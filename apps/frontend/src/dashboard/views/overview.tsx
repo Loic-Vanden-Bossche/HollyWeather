@@ -1,4 +1,4 @@
-import { memo, useCallback, useEffect, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useState } from "react";
 import { ArrowDown, House, Radar, TriangleAlert } from "lucide-react";
 import { metrics, type Key } from "@hollyweather/shared";
 import { Range } from "../components/range";
@@ -13,6 +13,7 @@ import { Trend } from "../weather/trend";
 import { Outlook, RangeBand } from "../weather/outlook";
 import { DetailsWeather } from "../weather/details";
 import { SkyIcon } from "../weather/sky";
+import { solarPosition } from "../weather/solar";
 import { local, calendar, hour, value } from "../weather/format";
 
 const indoor = [
@@ -174,10 +175,12 @@ export function Overview(view: View & { passive?: boolean; open: (key: Key | "ci
     motion.addEventListener("change", change);
     return () => motion.removeEventListener("change", change);
   }, []);
-  const now = Math.floor(station.now / 60000) * 60000;
+  const now = Math.floor((station.now || Date.now()) / 60000) * 60000;
+  // La lumière suit l'horloge de l'écran même si le bulletin a été mis en cache.
+  const sun = useMemo(() => solarPosition(now, place.lat, place.lon), [now, place.lat, place.lon]);
   const change = useCallback(() => open("city"), [open]);
   const props = { animate: animate && !reduce, now };
-  const current = <Current {...result} {...props} {...{ change, place, light, passive }} />;
+  const current = <Current {...result} {...props} {...{ change, place, light, passive, sun }} />;
   if (passive)
     return (
       <>
@@ -214,7 +217,7 @@ export function Overview(view: View & { passive?: boolean; open: (key: Key | "ci
           <>
             <Trend weather={weather} {...props} />
             <Outlook weather={weather} {...props} />
-            <DetailsWeather weather={weather} {...props} />
+            <DetailsWeather weather={weather} sun={sun} {...props} />
             <Credits weather={weather} {...props} />
           </>
         )}
