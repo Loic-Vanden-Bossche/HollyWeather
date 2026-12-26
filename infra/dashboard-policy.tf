@@ -6,6 +6,16 @@ resource "kubernetes_network_policy_v1" "dashboard" {
   spec {
     pod_selector { match_labels = local.app_labels }
     policy_types = ["Ingress", "Egress"]
+    egress {
+      to {
+        namespace_selector { match_labels = { "kubernetes.io/metadata.name" = "chbrx-smtp" } }
+        pod_selector { match_labels = { "app.kubernetes.io/name" = "postfix" } }
+      }
+      ports {
+        protocol = "TCP"
+        port     = "2528"
+      }
+    }
     # Prévisions, vigilances et relais Web Push à adresses variables.
     # Les destinations des abonnements sont aussi filtrées dans l'API.
     egress {

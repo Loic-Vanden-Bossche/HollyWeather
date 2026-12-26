@@ -166,3 +166,9 @@ la stabilisation du SGP41 avant de rechercher les indices COV et NOₓ.
 
 [Documentation ESPHome MQTT](https://esphome.io/components/mqtt/)
 
+
+## Relais SMTP partagé
+
+Le conteneur du tableau de bord peut lire la ConfigMap facultative `chbrx-smtp-hollyweather` au démarrage. Après validation du domaine et installation du relais, renouveler le pod lors de la prochaine livraison. La politique de sortie autorise uniquement le port 2528 de Postfix pour ce flux. Le futur client devra utiliser `SMTP_URL`, `SMTP_PORT`, STARTTLS obligatoire et vérifier le certificat avec `SMTP_CA_PEM`. Seul Postfix détient les identifiants Scaleway. L’expéditeur réservé est `noreply@hollyweather.chbrx.com`.
+
+Aucune alerte météo n’est transférée par e-mail. Les abonnements Web Push, le firmware et MQTT restent inchangés.

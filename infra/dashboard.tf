@@ -28,7 +28,7 @@ resource "kubernetes_deployment_v1" "dashboard" {
     strategy { type = "Recreate" }
     selector { match_labels = local.app_labels }
     template {
-      metadata { labels = local.app_labels }
+      metadata { labels = merge(local.app_labels, { "smtp.chbrx.com/client" = "hollyweather" }) }
       spec {
         automount_service_account_token = false
         security_context {
@@ -44,6 +44,19 @@ resource "kubernetes_deployment_v1" "dashboard" {
           port {
             name           = "http"
             container_port = 3000
+          }
+          dynamic "env" {
+            for_each = toset(["SMTP_URL", "SMTP_PORT", "SMTP_SENDER", "SMTP_STARTTLS", "SMTP_CA_PEM"])
+            content {
+              name = env.value
+              value_from {
+                config_map_key_ref {
+                  name     = "chbrx-smtp-hollyweather"
+                  key      = env.value
+                  optional = true
+                }
+              }
+            }
           }
           dynamic "env" {
             for_each = local.pg_env
