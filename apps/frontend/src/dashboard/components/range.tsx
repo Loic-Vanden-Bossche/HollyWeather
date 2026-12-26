@@ -1,8 +1,11 @@
 import { useState } from "react";
-import { CalendarRange, Download, BookOpen } from "lucide-react";
-import { periods, keys, metrics, type Key, type Period } from "@hollyweather/shared";
+import { CalendarRange, Download, BookOpen, Database, Layers3 } from "lucide-react";
+import { periods, keys, type Key, type Period } from "@hollyweather/shared";
+import { Select } from "./select";
+import { metricOptions } from "./metric-options";
 import type { View } from "../model";
 import { Modal } from "./dialogs";
+import { Indicator } from "./motion";
 
 type RangeProps = View & { only?: Key };
 const shortcuts = ["1 min", "5 min", "15 min", "1 h", "24 h"] as const;
@@ -82,30 +85,34 @@ function ExportDialog({ station, only, options, update, close }: RangeProps & { 
   return (
     <Modal title="Exporter les relevés" close={close}>
       <form className="settings export-settings" onSubmit={(event) => event.preventDefault()}>
-        <label>
+        <div>
           Période
-          <select
+          <Select
+            name="Période"
             value={allTime ? "all" : "window"}
-            onChange={(event) => setAllTime(event.target.value === "all")}
-          >
-            <option value="window">{label}</option>
-            <option value="all">Tout l’historique</option>
-          </select>
-        </label>
-        <label>
+            items={[
+              { value: "window", label, icon: <CalendarRange size={17} /> },
+              { value: "all", label: "Tout l’historique", icon: <Database size={17} /> },
+            ]}
+            onChange={(value) => setAllTime(value === "all")}
+          />
+        </div>
+        <div>
           Mesures
-          <select value={metric} onChange={(event) => setMetric(event.target.value)}>
-            <option value="">Toutes les mesures ({keys.length})</option>
-            {keys.map((key) => (
-              <option key={key} value={key}>
-                {metrics[key].label} · {metrics[key].device}
-              </option>
-            ))}
-          </select>
-        </label>
+          <Select
+            name="Mesures"
+            value={metric}
+            onChange={setMetric}
+            items={[
+              { value: "", label: "Toutes les mesures (" + keys.length + ")", icon: <Layers3 size={17} /> },
+              ...metricOptions,
+            ]}
+          />
+        </div>
         <fieldset>
           <legend>Format</legend>
           <div className="segments flex">
+            <Indicator value={format} />
             <button
               type="button"
               aria-pressed={format === "pandas"}
@@ -159,6 +166,7 @@ export function Range({ station, options, update, only }: RangeProps) {
     <div className="range flex items-center">
       {!custom && (
         <div className="segments flex" role="group" aria-label="Période des graphiques">
+          <Indicator value={period} />
           {shortcuts.map((p) => (
             <button key={p} aria-pressed={p === period} onClick={() => update({ period: p })}>
               {p}

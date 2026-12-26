@@ -1,0 +1,438 @@
+/* Repères communs à la navigation, aux périodes et au choix de la variable météo. */
+.app {
+  --hw-ease: cubic-bezier(0.18, 0.84, 0.21, 1);
+  --hw-spring: cubic-bezier(0.22, 1.35, 0.4, 1);
+}
+.top nav,
+.segments,
+.wx-fields {
+  position: relative;
+  isolation: isolate;
+}
+.hw-indicator {
+  z-index: -1;
+  pointer-events: none;
+  position: absolute;
+  inset: 0 auto auto 0;
+  transition:
+    transform 0.39s var(--hw-ease),
+    width 0.36s var(--hw-ease),
+    height 0.36s var(--hw-ease);
+}
+.hw-indicator::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: var(--mint);
+  box-shadow: 0 -4px 14px color-mix(in srgb, var(--mint) 20%, transparent);
+}
+.wx-fields .hw-indicator::after {
+  height: 2px;
+  bottom: 0;
+}
+.segments .hw-indicator::after {
+  inset: 0;
+  height: auto;
+  border-radius: 7px;
+  box-shadow: none;
+  background: var(--mint-bg);
+}
+.top nav .active:after {
+  display: none;
+}
+.wx-fields button[aria-pressed="true"] {
+  border-color: transparent;
+}
+.segments button[aria-pressed="true"] {
+  background: none;
+}
+@media (max-width: 860px) {
+  .wx-grid .wx-fields button[aria-pressed="true"] {
+    background: transparent;
+  }
+  .wx-fields .hw-indicator::after {
+    inset: 0;
+    height: auto;
+    border-radius: 7px;
+    box-shadow: none;
+    background: var(--mint-bg);
+  }
+}
+
+.wx-hair em {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--curve);
+  border: 2px solid var(--panel);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--curve) 25%, transparent);
+}
+.settings input[type="checkbox"] {
+  appearance: none;
+  cursor: pointer;
+  position: relative;
+  width: 40px;
+  height: 23px;
+  background: var(--line);
+  border-radius: 20px;
+  transition: background 0.24s;
+}
+.settings input[type="checkbox"]::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: var(--text);
+  transition:
+    transform 0.32s var(--hw-spring),
+    background 0.18s;
+}
+.settings input[type="checkbox"]:checked {
+  background: var(--mint);
+}
+.settings input[type="checkbox"]:checked::before {
+  transform: translateX(17px);
+  background: var(--bg);
+}
+.app [data-offscreen] * {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .app:not(.still) {
+    transition:
+      background-color 0.38s,
+      color 0.26s;
+  }
+  .top,
+  .panel,
+  .app .icon-btn,
+  .hw-trigger {
+    transition:
+      background-color 0.34s,
+      color 0.2s,
+      border-color 0.24s,
+      box-shadow 0.3s,
+      translate 0.32s var(--hw-ease),
+      scale 0.27s var(--hw-spring);
+  }
+  .brand > svg {
+    animation: hw-logo 0.83s var(--hw-ease);
+  }
+  .hw-theme-icon {
+    animation: hw-spin-in 0.45s var(--hw-spring);
+  }
+  .app
+    :is(
+      .icon-btn,
+      .hw-trigger,
+      .submit,
+      .calendar-button,
+      .display-button,
+      .segments button,
+      .wx-fields button
+    ):active {
+    scale: 0.95;
+  }
+  .app .section-title,
+  .app .detail,
+  .app .wx-room,
+  .app .wx-map,
+  .app .wx-current,
+  .app .wx-tile,
+  .app .wx-clock,
+  .app .wx-week,
+  .app .instrument,
+  .app .wx-trend {
+    animation: hw-rise 0.57s var(--hw-ease) backwards;
+  }
+  .app .wx-map {
+    animation-delay: 55ms;
+  }
+  .app .wx-room,
+  .app .wx-trend {
+    animation-delay: 95ms;
+  }
+  .wx-city,
+  .wx-date,
+  .wx-reading,
+  .wx-glass > div,
+  .wx-room > button,
+  .wx-week > div,
+  .wx-summary .wx-bar,
+  .wx-search button,
+  .chart-reading[open] p,
+  .metric-guide,
+  .card-data {
+    animation: hw-rise 0.54s var(--hw-ease) backwards;
+  }
+  .wx-date {
+    animation-delay: 65ms;
+  }
+  .wx-reading {
+    animation-delay: 120ms;
+  }
+  .wx-reading strong {
+    animation: hw-receive 0.6s var(--hw-spring) backwards;
+    transform-origin: center left;
+  }
+  .wx-glass > div,
+  .wx-room > button,
+  .wx-week > div {
+    animation-delay: calc(145ms + var(--hw-step, 0) * 45ms);
+  }
+  .wx-outdoor > .hw-sky {
+    animation: hw-sky-arrive 0.95s var(--hw-spring) backwards;
+  }
+  .wx-current .wx-outdoor {
+    animation: hw-sky-light 0.7s ease-out;
+  }
+  .app .hw-signal {
+    animation: hw-signal 1s var(--hw-ease);
+  }
+  .app .wx-days[data-revealed] .wx-day-list button,
+  .app .instrument-row,
+  .app .wx-summary dl > div {
+    animation: hw-rise 0.42s calc(var(--hw-step, 0) * 42ms) var(--hw-ease) backwards;
+  }
+  .wx-days[data-revealed] .wx-band i,
+  .wx-week .wx-band i {
+    transform-origin: left;
+    animation: hw-bar-x 0.75s calc(0.09s + var(--hw-step, 0) * 42ms) var(--hw-ease) backwards;
+  }
+  .wx-band i {
+    transition:
+      left 0.7s var(--hw-ease),
+      width 0.7s var(--hw-ease);
+  }
+  .wx-day-list button[aria-pressed="true"] > .hw-sky {
+    animation: hw-spin-in 0.48s var(--hw-spring);
+  }
+  .wx-rain[data-revealed] .wx-slots i {
+    transform-origin: bottom;
+    animation: hw-bar-y 0.53s calc(0.06s + var(--hw-step, 0) * 25ms) var(--hw-ease) backwards;
+    transition: height 0.72s var(--hw-ease);
+  }
+  .wx-trend[data-revealed] .wx-label,
+  .wx-label strong {
+    animation: hw-rise 0.47s var(--hw-ease) backwards;
+  }
+  .wx-trend[data-revealed] .wx-plot i b {
+    animation: hw-dot 0.51s var(--hw-spring) backwards;
+  }
+  .wx-plot i b {
+    transition:
+      top 0.56s var(--hw-ease),
+      background 0.28s;
+  }
+  .wx-plot path {
+    transition:
+      d 0.56s var(--hw-ease),
+      stroke 0.3s;
+  }
+  .wx-plot stop {
+    transition: stop-color 0.3s;
+  }
+  .wx-hair {
+    transition: left 0.1s var(--hw-ease);
+  }
+  .wx-hair em {
+    transition: top 0.1s var(--hw-ease);
+    animation: hw-dot 0.25s var(--hw-spring);
+  }
+  .wx-tip,
+  .wx-slots span {
+    animation: hw-rise 0.18s var(--hw-ease);
+  }
+  .app .card {
+    animation: none;
+  }
+  .app .card[data-revealed] {
+    animation: hw-rise 0.45s calc(var(--hw-step, 0) * 32ms) var(--hw-ease) backwards;
+  }
+  .app .instrument-column:nth-child(2) article {
+    animation-delay: 55ms;
+  }
+  .app .instrument-column:nth-child(3) article {
+    animation-delay: 105ms;
+  }
+  .app dialog[open] {
+    animation: hw-dialog 0.32s var(--hw-ease);
+  }
+  .app:not(.still) dialog[open]::backdrop {
+    animation: hw-backdrop 0.28s ease-out;
+  }
+  .app .dialog-content > .settings > * {
+    animation: hw-rise 0.4s calc(30ms + var(--hw-step, 0) * 32ms) var(--hw-ease) backwards;
+  }
+  :is(
+    .wx-glass,
+    .wx-week,
+    .wx-room,
+    .wx-tiles,
+    .wx-day-list,
+    .wx-summary dl,
+    .wx-slots,
+    .instrument,
+    .cards,
+    .settings
+  ) {
+    & > :nth-child(2) {
+      --hw-step: 1;
+    }
+    & > :nth-child(3) {
+      --hw-step: 2;
+    }
+    & > :nth-child(4) {
+      --hw-step: 3;
+    }
+    & > :nth-child(5) {
+      --hw-step: 4;
+    }
+    & > :nth-child(6) {
+      --hw-step: 5;
+    }
+    & > :nth-child(n + 7) {
+      --hw-step: 6;
+    }
+  }
+  .app .wx-tile {
+    animation-delay: calc(110ms + var(--hw-step, 0) * 48ms);
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .app:not(.still) :is(.card, .instrument, .wx-detail-card):hover {
+    translate: 0 -3px;
+    box-shadow: 0 9px 24px #02071113;
+    border-color: color-mix(in srgb, var(--tint, var(--blue)) 35%, var(--line));
+  }
+  .wx-room > button,
+  .wx-day-open,
+  .metric-hint svg:last-child,
+  .instrument-row svg:last-child,
+  .symbol,
+  .display-button svg,
+  .wx-city svg,
+  .icon-btn svg,
+  .wx-fields svg,
+  .instrument-row svg:first-child,
+  .wx-room svg,
+  .wx-search svg,
+  .wx-slots > div {
+    transition:
+      translate 0.24s var(--hw-ease),
+      scale 0.36s var(--hw-spring),
+      rotate 0.34s var(--hw-spring),
+      color 0.2s,
+      background 0.25s;
+  }
+  .app:not(.still) .wx-room > button:hover {
+    translate: 0 -2px;
+  }
+  .app:not(.still)
+    :is(
+      .icon-btn,
+      .display-button,
+      .wx-fields button,
+      .wx-room button,
+      .instrument-row,
+      .wx-search button
+    ):hover
+    svg:first-child,
+  .app:not(.still) .card:hover .symbol {
+    scale: 1.13;
+    rotate: -6deg;
+  }
+  .app:not(.still) :is(.metric-hint, .instrument-row, .wx-day-list button):hover svg:last-child {
+    translate: 3px 0;
+  }
+  .app:not(.still) :is(.wx-city h1 button, .wx-room a):hover svg:last-child {
+    translate: 0 3px;
+  }
+  .app:not(.still) .wx-slots > div:hover {
+    translate: 0 -3px;
+  }
+}
+@keyframes hw-rise {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+@keyframes hw-logo {
+  from {
+    opacity: 0;
+    transform: translateX(-11px) rotate(-17deg);
+  }
+}
+@keyframes hw-sky-arrive {
+  from {
+    opacity: 0;
+    transform: translate(15px, 7px) scale(0.7) rotate(-8deg);
+  }
+}
+@keyframes hw-sky-light {
+  from {
+    opacity: 0.55;
+  }
+}
+@keyframes hw-spin-in {
+  from {
+    opacity: 0.1;
+    scale: 0.63;
+    rotate: -27deg;
+  }
+}
+@keyframes hw-receive {
+  from {
+    opacity: 0.36;
+    scale: 0.93;
+    translate: 0 6px;
+  }
+}
+@keyframes hw-signal {
+  0% {
+    scale: 1;
+  }
+  24% {
+    scale: 1.21;
+    filter: drop-shadow(0 0 5px var(--tint));
+  }
+  100% {
+    scale: 1;
+  }
+}
+@keyframes hw-dot {
+  from {
+    scale: 0.08;
+    opacity: 0;
+  }
+}
+@keyframes hw-bar-x {
+  from {
+    scale: 0 1;
+  }
+}
+@keyframes hw-bar-y {
+  from {
+    scale: 1 0;
+  }
+}
+@keyframes hw-dialog {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.975);
+  }
+}
+@keyframes hw-backdrop {
+  from {
+    opacity: 0;
+  }
+}

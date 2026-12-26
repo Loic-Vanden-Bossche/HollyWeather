@@ -1,11 +1,11 @@
 import { ChevronRight, Cpu } from "lucide-react";
 import { instruments, keys, metrics, type Instrument } from "@hollyweather/shared";
-import { color, format, styles, time } from "../metrics";
-import type { Open } from "../model";
-import type { Station } from "../use-station";
+import { color, format, formatThreshold, styles, time } from "../metrics";
+import type { Open, View } from "../model";
+import { currentThreshold, thresholdColor } from "../thresholds";
 
 const columns: Instrument[][] = [["AHT20", "BMP280", "SGP41"], ["BH1750", "INMP441", "LD2410C"], ["SEN63C"]];
-export function Instruments({ station, open }: { station: Station } & Open) {
+export function Instruments({ station, open, options }: Pick<View, "station" | "options"> & Open) {
   return (
     <>
       <div className="section-title">
@@ -31,6 +31,10 @@ export function Instruments({ station, open }: { station: Station } & Open) {
                     const { label, interval, unit } = metrics[key];
                     const point = station.latest[key];
                     const stale = !station.fresh(key);
+                    const alert = stale
+                      ? undefined
+                      : currentThreshold(key, options.thresholds[key], point?.[1]);
+                    const highlight = alert ? thresholdColor(alert.state, options.light) : undefined;
                     return (
                       <button
                         key={key}
@@ -51,8 +55,14 @@ export function Instruments({ station, open }: { station: Station } & Open) {
                               : (stale ? "Dernier relevé à " : !interval ? "Changement à " : "Mesure à ") +
                                 time(point[0])}
                           </small>
+                          {alert && (
+                            <small style={{ color: highlight }}>
+                              {alert.state === "high" ? "Seuil atteint" : "Seuil proche"} ·{" "}
+                              {formatThreshold(key, alert.value)}
+                            </small>
+                          )}
                         </span>
-                        <b className={stale ? "muted" : ""}>
+                        <b className={stale ? "muted" : ""} style={{ color: highlight }}>
                           {format(key, point?.[1])} {unit}
                         </b>
                         <ChevronRight size={16} />

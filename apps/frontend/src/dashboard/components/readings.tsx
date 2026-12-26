@@ -4,27 +4,33 @@ import {
   ArrowDownRight,
   ArrowUpRight,
   BookOpen,
-  ChevronDown,
   ChevronRight,
   Info,
   Lightbulb,
   Maximize2,
   Minus,
 } from "lucide-react";
-import { instruments, keys, metrics, type Key, type Bucket, type Point } from "@hollyweather/shared";
+import { metrics, type Key, type Bucket, type Point } from "@hollyweather/shared";
+import { Select } from "./select";
+import { onScreen } from "./motion";
+import { metricOption, metricOptions } from "./metric-options";
 import { Range } from "./range";
 import type { Station } from "../use-station";
-import { color, format, menu, short, styles, time } from "../metrics";
+import { color, format, formatThreshold, menu, short, styles, time } from "../metrics";
+import { thresholdRules } from "../thresholds";
 import { lowerBound } from "../plot/series";
 import { plotStyle } from "../plot/style";
 import { watch } from "../plot/scheduler";
 import { guides } from "../metric-guides";
 import type { Open, View } from "../model";
 
-const Chart = dynamic(() => import("./chart"), { ssr: false, loading: () => <div className="plot" /> });
+export const Chart = dynamic(() => import("./chart"), {
+  ssr: false,
+  loading: () => <div className="plot" />,
+});
 type Points = (Point | Bucket)[];
 const empty: Points = [];
-function usePoints(station: Station, metric: Key) {
+export function usePoints(station: Station, metric: Key) {
   const all = station.series[metric] ?? empty;
   const cutoff = station.window.fixed ? 0 : station.now - station.window.duration;
   const first = lowerBound(all, cutoff);
@@ -103,28 +109,20 @@ export function Card({
   const value = station.window.fixed ? points.at(-1)?.[1] : station.latest[key]?.[1];
   const latest = station.latest[key];
   return (
-    <article className="panel card" style={color(key)}>
+    <article className="panel card" style={color(key)} ref={onScreen}>
       <div className="card-title flex items-center">
         <span className="symbol">
           <Icon size={20} />
         </span>
         <h3>{item.title}</h3>
         {item.options.length > 1 ? (
-          <label className="mini-select flex items-center">
-            {short[key]}
-            <ChevronDown size={13} />
-            <select
-              aria-label={"Mesure · " + item.title}
-              value={key}
-              onChange={(event) => update({ cards: { ...options.cards, [id]: event.target.value as Key } })}
-            >
-              {item.options.map((k) => (
-                <option value={k} key={k}>
-                  {short[k]}
-                </option>
-              ))}
-            </select>
-          </label>
+          <Select
+            variant="mini"
+            name={"Mesure · " + item.title}
+            value={key}
+            items={item.options.map((k) => metricOption(k, true))}
+            onChange={(next) => update({ cards: { ...options.cards, [id]: next } })}
+          />
         ) : (
           <span className="abbr">{short[key]}</span>
         )}
@@ -137,7 +135,7 @@ export function Card({
           <Maximize2 size={16} />
         </button>
       </div>
-      <div className="card-data flex items-center justify-between">
+      <div key={key} className="card-data flex items-center justify-between">
         <button className="reading" onClick={() => open(key)}>
           <Value metric={key} value={value} animate={options.animate} station={station} />
         </button>
@@ -207,7 +205,7 @@ export function Details({ station, metric, select, options, update, modal }: Det
     return { stats: count ? [min, total / count, max] : [], count };
   }, [points]);
   const { device, unit, interval } = metrics[metric];
-  const { icon: Icon } = styles[metric];
+  const limit = options.thresholds[metric];
   const value = station.window.fixed ? points.at(-1) : station.latest[metric];
   const recent = (station.recent[metric] ?? []).filter(
     (p) => station.window.fixed || p[0] >= station.now - station.window.duration,
@@ -215,30 +213,17 @@ export function Details({ station, metric, select, options, update, modal }: Det
   return (
     <div className="detail" style={color(metric)}>
       <div className="tool flex items-center justify-between">
-        <label className="sensor-picker flex items-center">
-          <Icon size={22} />
-          <select
-            aria-label="Courbe à afficher"
-            value={metric}
-            onChange={(e) => select(e.target.value as Key)}
-          >
-            {Object.keys(instruments).map((id) => (
-              <optgroup key={id} label={id}>
-                {keys
-                  .filter((k) => metrics[k].device === id)
-                  .map((k) => (
-                    <option key={k} value={k}>
-                      {metrics[k].label}
-                    </option>
-                  ))}
-              </optgroup>
-            ))}
-          </select>
-        </label>
+        <Select
+          variant="sensor"
+          name="Courbe à afficher"
+          value={metric}
+          items={metricOptions}
+          onChange={select}
+        />
         <Range station={station} options={options} update={update} only={metric} />
       </div>
       <div className={modal ? "" : "panel focus-chart"}>
-        <MetricGuide metric={metric} />
+        <MetricGuide key={metric} metric={metric} />
         <div className="stats flex items-center">
           <div>
             <p>
@@ -283,6 +268,13 @@ export function Details({ station, metric, select, options, update, modal }: Det
             {interval ? "Comment lire les statistiques ?" : "Comment lire les états du radar ?"}
           </summary>
           <p>
+            {limit != null && (
+              <>
+                Le seuil personnel est fixé à {formatThreshold(metric, limit)}. L’orange indique qu’un relevé
+                s’en approche, le rouge qu’au moins un relevé de la période l’a atteint.{" "}
+                {thresholdRules[metric]?.note}{" "}
+              </>
+            )}
             {interval && !station.window.fixed && options.animate
               ? "En direct, l’animation interpole la courbe et le chiffre avec environ un intervalle de retard. Les relevés et les statistiques gardent les valeurs mesurées. "
               : ""}

@@ -150,12 +150,13 @@ resource "kubernetes_ingress_v1" "dashboard" {
     namespace = local.namespace
     labels    = local.labels
     annotations = {
-      "cert-manager.io/cluster-issuer"                 = "letsencrypt-production"
-      "nginx.ingress.kubernetes.io/proxy-buffering"    = "off"
-      "nginx.ingress.kubernetes.io/proxy-read-timeout" = "3600"
-      "nginx.ingress.kubernetes.io/ssl-redirect"       = "true"
-      "nginx.ingress.kubernetes.io/auth-url"           = "http://${kubernetes_service_v1.google_auth.metadata[0].name}.${local.namespace}.svc.cluster.local:4180/oauth2/auth"
-      "nginx.ingress.kubernetes.io/auth-signin"        = "https://${var.hostname}/oauth2/sign_in?rd=$escaped_request_uri"
+      "cert-manager.io/cluster-issuer"                     = "letsencrypt-production"
+      "nginx.ingress.kubernetes.io/proxy-buffering"        = "off"
+      "nginx.ingress.kubernetes.io/proxy-read-timeout"     = "3600"
+      "nginx.ingress.kubernetes.io/ssl-redirect"           = "true"
+      "nginx.ingress.kubernetes.io/auth-always-set-cookie" = "true"
+      "nginx.ingress.kubernetes.io/auth-url"               = "http://${kubernetes_service_v1.google_auth.metadata[0].name}.${local.namespace}.svc.cluster.local:4180/oauth2/auth"
+      "nginx.ingress.kubernetes.io/auth-signin"            = "https://${var.hostname}/oauth2/sign_in?rd=$escaped_request_uri"
     }
   }
   spec {

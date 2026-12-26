@@ -15,6 +15,7 @@ import {
 } from "@hollyweather/shared";
 import { readSeries } from "./history";
 import { merge, playback, withAnchor, type Gap } from "./plot/series";
+import { watchSession } from "./session";
 
 function windowFor(period: Period) {
   const fixed = typeof period === "object";
@@ -56,11 +57,31 @@ export function useStation(period: Period) {
   );
   const snapshot = useRef<Latest>({});
   const hold = useRef<Latest>({});
+  const session = useRef<ReturnType<typeof watchSession>>(undefined);
+  const stream = useRef<EventSource | null>(null);
+  const [generation, reconnect] = useState(0);
+  const [signOut, setSignOut] = useState<() => void>();
+  const [portal, setPortal] = useState<string>();
 
   useEffect(() => {
+    if (process.env.NODE_ENV !== "production") return;
+    session.current = watchSession((exit) => {
+      setSignOut(() => exit);
+      // CONNECTING est géré par le navigateur. Seul CLOSED impose un nouveau flux.
+      if (stream.current?.readyState === EventSource.CLOSED) {
+        stream.current = null;
+        reconnect((n) => n + 1);
+      }
+    }, setPortal);
+    return () => session.current?.close();
+  }, []);
+
+  useEffect(() => {
+    if (portal) return;
     setNow(serverNow());
     const timer = setInterval(() => setNow(serverNow()), 1000);
     const source = new EventSource("/api/stream");
+    stream.current = source;
     let online = false;
     function availability(open: boolean, at: number) {
       if (online === open) return;
@@ -75,6 +96,7 @@ export function useStation(period: Period) {
       availability(false, serverNow());
       setConnected(false);
       setFailed(true);
+      session.current?.lost();
     };
     source.onmessage = ({ data }) => {
       const message: StreamEvent = JSON.parse(data);
@@ -132,12 +154,14 @@ export function useStation(period: Period) {
       });
     };
     return () => {
+      stream.current = null;
       source.close();
       clearInterval(timer);
     };
-  }, [serverNow]);
+  }, [serverNow, generation, portal]);
 
   useEffect(() => {
+    if (portal) return;
     const controller = new AbortController();
     let retry: number;
     const load = async () => {
@@ -152,6 +176,7 @@ export function useStation(period: Period) {
           signal: controller.signal,
           cache: "no-store",
         });
+        if (response.status === 401 || response.status === 403) session.current?.lost();
         if (!response.ok) throw Error();
         const payload = raw ? await readSeries(response, duration, controller.signal) : await response.json();
         if (controller.signal.aborted) return;
@@ -208,7 +233,7 @@ export function useStation(period: Period) {
       pending.current = null;
       clearTimeout(retry);
     };
-  }, [connection, query, serverNow]);
+  }, [connection, query, serverNow, portal]);
 
   const live = connected && status.open && !!status.last && now - status.last < 10000;
   const distance = live
@@ -246,6 +271,8 @@ export function useStation(period: Period) {
     return clock(points, start, serverNow(tick), tick);
   }
   return {
+    signOut,
+    portal,
     display,
     latest: { ...latest, distance },
     ...history,

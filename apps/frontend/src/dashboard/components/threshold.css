@@ -1,0 +1,75 @@
+.plot {
+  container: measured-plot / size;
+}
+.plot-threshold {
+  position: absolute;
+  top: 0;
+  left: 11px;
+  max-width: calc(100% - 22px);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  line-height: 17px;
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  white-space: nowrap;
+  transition: color 0.3s;
+}
+.large .plot-threshold {
+  left: 58px;
+  font-size: 12px;
+}
+.plot .plot-threshold svg {
+  color: inherit;
+  filter: none;
+}
+.plot-threshold i {
+  border-top: 2px dashed currentColor;
+  width: 18px;
+  margin-right: 2px;
+}
+.plot-threshold b {
+  font-weight: 680;
+}
+.plot-threshold small {
+  font-size: inherit;
+  color: var(--dim);
+  font-weight: 470;
+}
+@container measured-plot (width < 340px) {
+  .plot-threshold small {
+    display: none;
+  }
+}
+@container measured-plot (width < 148px) or (height < 75px) {
+  .plot-threshold {
+    font-size: 9px;
+    line-height: 11px;
+    top: -1px;
+    left: 8px;
+    gap: 3px;
+  }
+  .plot-threshold span {
+    display: none;
+  }
+  .plot-threshold svg {
+    width: 10px;
+    height: 10px;
+  }
+  .plot-threshold i {
+    width: 10px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .app:not(.still) .plot-threshold {
+    animation: hw-limit-in 240ms ease-out both;
+  }
+}
+@keyframes hw-limit-in {
+  from {
+    opacity: 0;
+    translate: 0 3px;
+  }
+}

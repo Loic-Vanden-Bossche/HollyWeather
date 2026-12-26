@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>HollyWeather · Hors connexion</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #080f19;
+        color: #f1f7ff;
+        font: 1rem/1.5 system-ui;
+        min-height: 100dvh;
+        display: grid;
+        place-items: center;
+      }
+      main {
+        width: min(100%, 520px);
+        padding: 24px;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        font-size: 20px;
+        font-weight: 650;
+      }
+      img {
+        margin-right: 10px;
+        border-radius: 12px;
+      }
+      b,
+      a {
+        color: #61e5ca;
+      }
+      h1 {
+        font-size: 26px;
+        margin: 26px 0 8px;
+      }
+      p,
+      small {
+        color: #a5b7cd;
+      }
+      section {
+        border: 1px solid #233349;
+        background: linear-gradient(140deg, #18334d, #101c2b);
+        border-radius: 20px;
+        padding: 20px;
+        margin-top: 24px;
+      }
+      strong {
+        font-size: 32px;
+        display: block;
+        margin: 10px 0;
+      }
+      button {
+        color: #07221e;
+        background: #61e5ca;
+        padding: 14px 20px;
+        border: 0;
+        border-radius: 12px;
+        font-weight: bold;
+        cursor: pointer;
+        margin-top: 20px;
+        width: 100%;
+        font-size: 16px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header><img src="/icons/icon-192.png" width="46" height="46" alt="" />Holly<b>Weather</b></header>
+      <h1>Hors connexion</h1>
+      <p>Les alertes et les mesures en direct nécessitent une connexion.</p>
+      <section hidden>
+        <b id="city"></b><strong></strong>
+        <div id="wind"></div>
+        <small></small>
+      </section>
+      <button onclick="location.reload()">Réessayer</button>
+    </main>
+    <script>
+      window.addEventListener("online", () => location.reload());
+      try {
+        const place = JSON.parse(localStorage.getItem("hollyweather"))?.place || {
+          lat: 49.00158,
+          lon: 2.09694,
+          name: "Conflans-Sainte-Honorine",
+        };
+        const entry = JSON.parse(localStorage.getItem("hollyweather.weather.v1")).find(
+          (item) => item.key === place.lat + "," + place.lon,
+        );
+        const current = entry.forecast.current;
+        if (Date.now() - entry.fetchedAt < 86400000 && Number.isFinite(current.temperature_2m)) {
+          document.querySelector("#city").textContent = place.name;
+          document.querySelector("strong").textContent = current.temperature_2m.toLocaleString("fr") + " °C";
+          if (Number.isFinite(current.wind_speed_10m))
+            document.querySelector("#wind").textContent =
+              "Vent " + current.wind_speed_10m.toLocaleString("fr") + " km/h";
+          document.querySelector("small").textContent =
+            "Dernière prévision Open-Meteo · " +
+            new Date(entry.fetchedAt).toLocaleString("fr", {
+              day: "numeric",
+              month: "short",
+              hour: "2-digit",
+              minute: "2-digit",
+            });
+          document.querySelector("section").hidden = false;
+        }
+      } catch {}
+    </script>
+  </body>
+</html>

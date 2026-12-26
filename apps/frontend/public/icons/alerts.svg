@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <title>Notifications</title>
+  <linearGradient id="sky" x2=".75" y2="1">
+    <stop stop-color="#155764"/>
+    <stop offset="1" stop-color="#0b1830"/>
+  </linearGradient>
+  <circle cx="48" cy="48" r="48" fill="url(#sky)"/>
+  <path d="M49 24C36 23 29 32 29 45C29 55 23 56 23 62C23 68 73 68 73 62C73 57 68 55 67 46M41 74Q48 81 55 74"
+    fill="none" stroke="#7cf0d7" stroke-width="6.5" stroke-linecap="round"/>
+  <circle cx="66" cy="28" r="10" fill="#ffc471"/>
+</svg>

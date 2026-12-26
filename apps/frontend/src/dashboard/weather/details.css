@@ -1,0 +1,418 @@
+.wx-detail {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr));
+  gap: var(--gap);
+  color: var(--dim);
+  font-size: 13px;
+}
+
+.wx-detail-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 21px 22px;
+}
+
+.wx-detail-card h2 svg {
+  width: 18px;
+  height: 18px;
+}
+
+.wx-detail-card h2 small {
+  margin-left: auto;
+  text-align: right;
+  color: var(--dim);
+  font-size: 12px;
+  font-weight: 470;
+  letter-spacing: 0;
+}
+
+.wx-detail-card h3,
+.wx-detail-card dd,
+.wx-detail-card b {
+  color: var(--text);
+  font-weight: 560;
+}
+
+.wx-detail-card strong {
+  color: var(--text);
+  font-size: clamp(29px, 2.8vw, 37px);
+  font-weight: 620;
+  line-height: 1.14;
+  letter-spacing: -0.045em;
+}
+
+.wx-detail-card > p {
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.wx-detail-rule {
+  margin-top: auto;
+  padding-top: 13px;
+  border-top: 1px solid var(--line);
+}
+
+.wx-detail-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 12px;
+}
+
+.wx-detail-facts dd,
+.wx-detail-wind dd {
+  font-size: 15px;
+}
+
+.wx-detail-wind {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-around;
+  gap: 12px;
+}
+
+.wx-detail-wind svg {
+  width: min(53%, 193px);
+}
+
+.wx-detail-ticks {
+  transform-origin: center;
+}
+
+.wx-detail-rays,
+.wx-detail-glow {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.wx-detail-wind dl {
+  display: grid;
+  gap: 11px;
+  margin-top: 13px;
+}
+
+.wx-detail-daylight {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  flex: 1;
+  align-content: center;
+  position: relative;
+}
+
+.wx-detail-daylight svg {
+  grid-column: 1/-1;
+  color: var(--gold);
+  width: 100%;
+}
+
+.wx-detail-daylight span {
+  position: absolute;
+  top: 35%;
+  width: 100%;
+  text-align: center;
+}
+
+.wx-detail-daylight p:last-child {
+  text-align: right;
+}
+
+.wx-detail-daylight b {
+  margin-left: 4px;
+}
+
+.wx-detail-rule h3 {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.wx-detail-layers {
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+}
+
+.wx-detail-layers div,
+.wx-detail-list div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.wx-detail-layers dt {
+  width: 108px;
+}
+
+.wx-detail-layers dd,
+.wx-detail-pollen dd {
+  display: grid;
+  grid-template-columns: 1fr 42px;
+  flex: 1;
+  gap: 8px;
+  align-items: center;
+  text-align: right;
+}
+
+.wx-detail-layers span,
+.wx-detail-pollen span {
+  height: 5px;
+  border-radius: 6px;
+  background: var(--soft);
+}
+
+.wx-detail-card i {
+  display: block;
+  height: 100%;
+  background: var(--blue);
+  border-radius: inherit;
+  transform-origin: left center;
+}
+
+.wx-detail-index {
+  position: relative;
+  width: min(77%, 211px);
+  margin: auto;
+}
+
+.wx-detail-index svg {
+  width: 100%;
+}
+
+.wx-detail-index p {
+  position: absolute;
+  inset: auto 0 2%;
+  text-align: center;
+  font-size: 12px;
+}
+
+.wx-detail-index strong {
+  display: block;
+}
+
+.wx-detail-card .wx-detail-grade {
+  text-align: center;
+  font-size: 18px;
+  letter-spacing: -0.02em;
+}
+
+.wx-detail-list {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.wx-detail-list div {
+  padding: 5px 0;
+}
+
+.wx-detail-list div + div {
+  border-top: 1px solid var(--line);
+}
+
+.wx-detail-list dt span {
+  margin-left: 4px;
+  color: var(--text);
+  font-size: 12px;
+}
+
+.wx-detail-pollen dt {
+  width: 82px;
+}
+
+.wx-detail-pollen dd {
+  grid-template-columns: 1fr 66px;
+}
+
+.wx-detail-pollen i {
+  background: var(--mint);
+}
+
+@media (max-width: 760px) {
+  .wx-detail-card {
+    padding: 19px 17px;
+  }
+  .wx-detail-wind svg {
+    max-width: 165px;
+  }
+  .wx-detail-daylight svg {
+    max-height: 126px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .wx-detail-motion {
+    --wx-detail-ease: cubic-bezier(0.19, 0.8, 0.24, 1);
+  }
+
+  /* L’animation du panneau se termine après la dernière ligne de sa séquence. */
+  .wx-detail-motion [data-entering] {
+    animation: wx-detail-enter 1.2s var(--wx-detail-ease) backwards;
+  }
+  .wx-detail-motion [data-entering] .wx-detail-ticks {
+    animation: wx-detail-dial 0.82s var(--wx-detail-ease) backwards;
+  }
+  .wx-detail-motion [data-entering] .wx-detail-needle {
+    animation: wx-detail-settle 1s 0.06s ease-in-out backwards;
+  }
+  .wx-detail-motion [data-entering] .wx-detail-arc {
+    animation: wx-detail-draw 0.94s var(--wx-detail-ease) backwards;
+  }
+  .wx-detail-motion [data-entering] .wx-detail-sun {
+    animation: wx-detail-rise 0.62s 0.36s var(--wx-detail-ease) backwards;
+  }
+  .wx-detail-motion [data-entering] .wx-detail-segment {
+    stroke-dasharray: 1;
+    animation: wx-detail-paint 0.42s var(--wx-detail-delay) var(--wx-detail-ease) backwards;
+  }
+  .wx-detail-motion [data-entering] .wx-detail-marker {
+    animation: wx-detail-sweep 0.8s 0.26s var(--wx-detail-ease) backwards;
+  }
+  .wx-detail-motion [data-entering] .wx-detail-list div {
+    animation: wx-detail-row 0.53s var(--wx-detail-delay) var(--wx-detail-ease) backwards;
+  }
+  .wx-detail-motion [data-entering] i {
+    animation: wx-detail-grow 0.75s var(--wx-detail-delay) var(--wx-detail-ease) backwards;
+  }
+
+  /* Les variations suivent les relevés. Les chiffres restent ceux du modèle. */
+  .wx-detail-motion [data-visible] :is(i, .wx-detail-marker, .wx-detail-bearing, .wx-detail-sun) {
+    transition: transform 0.88s var(--wx-detail-ease);
+  }
+  .wx-detail-motion [data-visible] .wx-detail-number {
+    transition:
+      color 0.85s ease-out,
+      translate 0.46s var(--wx-detail-ease),
+      opacity 0.36s;
+  }
+  @starting-style {
+    .wx-detail-motion [data-visible] .wx-detail-number {
+      translate: 0 4px;
+      color: var(--mint);
+      opacity: 0.58;
+    }
+  }
+  .wx-detail-motion [data-visible] .wx-detail-glow {
+    animation: wx-detail-pulse 2.4s ease-in-out infinite alternate;
+  }
+  .wx-detail-motion [data-visible] .wx-detail-rays {
+    animation: wx-detail-spin 24s linear infinite;
+  }
+  .wx-detail-motion [data-visible] .wx-detail-breeze {
+    animation: wx-detail-flow 3.2s ease-out infinite;
+  }
+}
+
+@keyframes wx-detail-pulse {
+  from {
+    opacity: 0.14;
+    transform: scale(0.85);
+  }
+  to {
+    opacity: 0.42;
+    transform: scale(1.13);
+  }
+}
+
+@keyframes wx-detail-enter {
+  from {
+    opacity: 0.45;
+    transform: translateY(11px);
+  }
+  50%,
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes wx-detail-row {
+  from {
+    opacity: 0.5;
+    transform: translateY(5px);
+  }
+}
+
+@keyframes wx-detail-settle {
+  from {
+    transform: rotate(-110deg);
+    opacity: 0.18;
+  }
+  65% {
+    transform: rotate(7deg);
+  }
+  85% {
+    transform: rotate(-1.5deg);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes wx-detail-dial {
+  from {
+    transform: scale(0.88) rotate(-35deg);
+    opacity: 0;
+  }
+}
+
+@keyframes wx-detail-flow {
+  from {
+    opacity: 0;
+    transform: translateY(-7px);
+  }
+  35% {
+    opacity: 0.72;
+  }
+  78%,
+  to {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+}
+
+@keyframes wx-detail-draw {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes wx-detail-rise {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+
+@keyframes wx-detail-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes wx-detail-paint {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes wx-detail-sweep {
+  from {
+    transform: rotate(0deg);
+    opacity: 0.35;
+  }
+}
+
+@keyframes wx-detail-grow {
+  from {
+    transform: scaleX(0);
+  }
+}

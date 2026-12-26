@@ -1,0 +1,42 @@
+{
+  "id": "/",
+  "name": "HollyWeather",
+  "short_name": "HollyWeather",
+  "description": "Prévisions locales, radar des précipitations, alertes et mesures en direct de la station intérieure.",
+  "lang": "fr",
+  "dir": "ltr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#0c1421",
+  "background_color": "#080f19",
+  "categories": ["weather", "utilities"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icons/badge-96.png", "sizes": "96x96", "type": "image/png", "purpose": "monochrome" }
+  ],
+  "shortcuts": [
+    {
+      "name": "Notifications",
+      "description": "Configurer les alertes de la station",
+      "url": "/?alerts=1",
+      "icons": [
+        { "src": "/icons/alerts-96.png", "sizes": "96x96", "type": "image/png" },
+        { "src": "/icons/alerts-192.png", "sizes": "192x192", "type": "image/png" }
+      ]
+    },
+    {
+      "name": "Radar météo",
+      "short_name": "Radar",
+      "description": "Ouvrir la carte météo et suivre les précipitations",
+      "url": "/?radar=1",
+      "icons": [
+        { "src": "/icons/radar-96.png", "sizes": "96x96", "type": "image/png" },
+        { "src": "/icons/radar-192.png", "sizes": "192x192", "type": "image/png" }
+      ]
+    }
+  ]
+}

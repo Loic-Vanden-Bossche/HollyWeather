@@ -1,0 +1,508 @@
+.hw-radar {
+  --hw-radar-accent: #62d7ff;
+  --hw-radar-ink: #f0f7ff;
+  --hw-radar-glass: rgb(10 22 35 / 89%);
+  --hw-radar-fade: #081623;
+  --hw-radar-line: rgb(195 221 246 / 17%);
+  position: relative;
+  isolation: isolate;
+  container-type: size;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--hw-radar-ink);
+  background: var(--hw-radar-fade);
+  user-select: none;
+}
+.hw-radar-slot,
+.hw-atlas-inline,
+.hw-atlas-mounted {
+  position: relative;
+  min-width: 0;
+  height: 100%;
+  width: 100%;
+}
+.hw-atlas-inline[inert] {
+  pointer-events: none;
+}
+.hw-radar-slot .hw-radar-wait {
+  background: #0c1a28;
+  font-size: 13px;
+}
+.hw-radar[data-light="true"] {
+  --hw-radar-accent: #006998;
+  --hw-radar-ink: #122835;
+  --hw-radar-glass: rgb(253 255 255 / 90%);
+  --hw-radar-fade: #edf5f9;
+  --hw-radar-line: rgb(21 61 95 / 19%);
+}
+.hw-radar[data-passive="true"] {
+  pointer-events: none;
+}
+.hw-radar .hw-radar-map {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: transparent;
+}
+.hw-radar .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) grayscale(0.61) brightness(0.77) contrast(0.93);
+}
+.hw-radar[data-light="true"] .leaflet-tile-pane {
+  filter: saturate(0.45) brightness(1.02);
+}
+.hw-radar .hw-radar-rain {
+  z-index: 410;
+  isolation: isolate;
+  pointer-events: none;
+}
+/* Les intensités communes aux deux images restent stables à mi-fondu. */
+.hw-radar .hw-radar-rain .hw-radar-layer {
+  mix-blend-mode: plus-lighter;
+}
+.hw-radar .hw-radar-pin {
+  background: #039ee5;
+  border: 2px solid white;
+  box-shadow:
+    0 0 0 6px #0abfff4d,
+    0 2px 6px #041e30a8;
+  border-radius: 50%;
+}
+.hw-radar-tools,
+.hw-radar-top,
+.hw-radar-bottom {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+}
+.hw-radar-tools,
+.hw-radar-stamp,
+.hw-radar-warning {
+  background: var(--hw-radar-glass);
+  border: 1px solid var(--hw-radar-line);
+  border-radius: 10px;
+  box-shadow: 0 3px 14px #0002;
+  backdrop-filter: blur(8px);
+}
+.hw-radar-top {
+  top: 12px;
+  left: 12px;
+  gap: 5px;
+  align-items: flex-start;
+  pointer-events: none;
+}
+.hw-radar-stamp,
+.hw-radar-warning {
+  padding: 6px 10px;
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  line-height: 16px;
+  font-size: 12px;
+  font-weight: 650;
+}
+.hw-radar-stamp span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--hw-radar-accent);
+  box-shadow: 0 0 9px var(--hw-radar-accent);
+}
+.hw-radar-stamp small {
+  font-size: 10px;
+  font-weight: 550;
+  opacity: 0.76;
+}
+.hw-radar-warning {
+  font-size: 10px;
+}
+.hw-radar-tools {
+  top: 12px;
+  right: 12px;
+  overflow: hidden;
+}
+.hw-radar button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  outline-offset: -2px;
+}
+.hw-radar button:focus-visible {
+  outline: 2px solid var(--hw-radar-accent);
+}
+.hw-radar-tools button + button {
+  border-top: 1px solid var(--hw-radar-line);
+}
+.hw-radar button svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 2;
+}
+.hw-radar button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.hw-radar button:enabled:hover {
+  color: var(--hw-radar-accent);
+  background: var(--hw-radar-line);
+}
+.hw-radar-bottom {
+  inset: auto 0 0;
+  background: linear-gradient(transparent, var(--hw-radar-glass) 37%, var(--hw-radar-fade));
+  padding: 24px 12px 9px;
+  gap: 6px;
+  pointer-events: none;
+}
+.hw-radar-key,
+.hw-radar-playback,
+.hw-radar-key > span {
+  display: flex;
+  align-items: center;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.hw-radar-key {
+  font-size: 10px;
+  justify-content: space-between;
+  gap: 4px;
+  font-weight: 520;
+}
+.hw-radar-key > span {
+  pointer-events: auto;
+  gap: 5px;
+}
+.hw-radar-key i {
+  height: 5px;
+  border-radius: 4px;
+  width: clamp(40px, 16cqw, 130px);
+  background: linear-gradient(90deg, #8de, #00a3e0, #07a, #fe0, #fa0, #f40, #c10000, #faf);
+}
+.hw-radar-credit {
+  opacity: 0.87;
+  font-size: 10px;
+  letter-spacing: -0.02em;
+}
+.hw-radar-credit a:hover {
+  text-decoration: underline;
+}
+.hw-radar-playback {
+  gap: 10px;
+  font-weight: 550;
+  pointer-events: auto;
+}
+.hw-radar-playback button {
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.hw-radar-playback button:first-child {
+  background: var(--hw-radar-accent);
+  color: var(--hw-radar-fade);
+}
+.hw-radar-playback button:first-child:hover {
+  filter: brightness(1.1);
+}
+.hw-radar-playback button:first-child svg {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+}
+.hw-radar-slider {
+  min-width: 0;
+  flex: 1;
+  height: 28px;
+  position: relative;
+  margin-inline: 5px;
+  overflow: clip;
+  overflow-clip-margin: 12px;
+}
+.hw-radar-slider input {
+  position: absolute;
+  inset: 0 -7px;
+  width: calc(100% + 14px);
+  height: 100%;
+  opacity: 0;
+  accent-color: var(--hw-radar-accent);
+  cursor: pointer;
+}
+.hw-radar-slider:has(:focus-visible) {
+  outline: 2px solid var(--hw-radar-accent);
+  border-radius: 6px;
+  outline-offset: 3px;
+}
+.hw-radar-slider::before,
+.hw-radar-slider::after,
+.hw-radar-slider > span {
+  content: "";
+  position: absolute;
+  inset: 12px 0;
+  border-radius: 4px;
+  pointer-events: none;
+}
+.hw-radar-slider::before {
+  background: repeating-linear-gradient(
+    to right,
+    var(--hw-radar-line) 0 calc(var(--hw-radar-step) - 2px),
+    color-mix(in srgb, var(--hw-radar-ink) 44%, transparent) 0 var(--hw-radar-step)
+  );
+}
+.hw-radar-slider::after {
+  background: var(--hw-radar-accent);
+  transform-origin: left;
+  transform: scaleX(var(--hw-radar-fraction));
+}
+.hw-radar-slider > span {
+  transform: translateX(calc(var(--hw-radar-fraction) * 100%));
+  z-index: 1;
+}
+.hw-radar-slider > span::after {
+  content: "";
+  position: absolute;
+  left: -5.5px;
+  top: -3.5px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--hw-radar-accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--hw-radar-accent) 20%, transparent);
+}
+@media (forced-colors: active) {
+  .hw-radar-slider input {
+    opacity: 1;
+  }
+  .hw-radar-slider > span,
+  .hw-radar-slider::before,
+  .hw-radar-slider::after {
+    display: none;
+  }
+}
+.hw-radar-dialog {
+  position: fixed;
+  inset: 0;
+  width: 100dvw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  border: 0;
+  border-radius: 0;
+  margin: 0;
+  padding: 0;
+}
+.hw-radar-dialog .hw-radar-bottom {
+  padding: 36px 20px max(16px, env(safe-area-inset-bottom));
+  gap: 16px;
+}
+.hw-radar-dialog .hw-radar-playback {
+  width: min(94%, 840px);
+  margin-inline: auto;
+  font-size: 13px;
+}
+.hw-radar-dialog .hw-radar button {
+  width: 40px;
+  height: 40px;
+}
+@container (height < 230px) {
+  .hw-radar-top {
+    top: 6px;
+    left: 6px;
+  }
+  .hw-radar-stamp,
+  .hw-radar-warning {
+    padding: 3px 7px;
+  }
+  .hw-radar-tools {
+    top: 6px;
+    right: 6px;
+    flex-direction: row;
+  }
+  .hw-radar-tools button + button {
+    border-top: 0;
+    border-left: 1px solid var(--hw-radar-line);
+  }
+  .hw-radar-bottom {
+    padding: 22px 8px 5px;
+    gap: 2px;
+  }
+}
+@container (width < 380px) {
+  .hw-radar-key,
+  .hw-radar-credit {
+    font-size: 9px;
+  }
+  .hw-radar-key > span {
+    gap: 3px;
+  }
+  .hw-radar-playback {
+    gap: 6px;
+  }
+}
+@container (width < 264px) {
+  .hw-radar-key {
+    flex-wrap: wrap;
+  }
+  .hw-radar-stamp small {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Le balayage reste attaché au repère. Seule la couche RainViewer représente la pluie. */
+  .hw-radar[data-animate="true"][data-running="true"] .hw-radar-pin::before,
+  .hw-radar[data-animate="true"][data-running="true"] .hw-radar-pin::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .hw-radar[data-animate="true"][data-running="true"] .hw-radar-pin::before {
+    inset: -6px;
+    border: 1px solid var(--hw-radar-accent);
+    animation: hw-radar-ping 2.8s ease-out infinite;
+  }
+  .hw-radar[data-animate="true"][data-running="true"] .hw-radar-pin::after {
+    inset: calc(5px - clamp(44px, 32cqmin, 124px));
+    background:
+      radial-gradient(closest-side, transparent 54%, currentColor 55%, transparent 56%),
+      conic-gradient(transparent 292deg, currentColor 358deg, var(--hw-radar-accent) 359deg, transparent);
+    color: color-mix(in srgb, var(--hw-radar-accent) 22%, transparent);
+    border: 1px solid currentColor;
+    mask-image: radial-gradient(closest-side, transparent 10px, black 27px);
+    animation: hw-radar-sweep 5.6s linear infinite;
+  }
+  .hw-radar[data-animate="true"] .hw-radar-layer {
+    transition: opacity 520ms ease-in-out;
+  }
+  /* Continuer le fondu pendant le zoom avec la même courbe que les tuiles Leaflet. */
+  .hw-radar[data-animate="true"] .leaflet-zoom-anim .hw-radar-layer {
+    transition:
+      transform 250ms cubic-bezier(0, 0, 0.25, 1),
+      opacity 520ms ease-in-out;
+  }
+  .hw-radar[data-animate="true"] .leaflet-tile-pane {
+    transition: filter 340ms ease;
+  }
+  .hw-radar[data-animate="true"] .hw-radar-stamp time,
+  .hw-radar[data-animate="true"] .hw-radar-warning {
+    animation: hw-radar-tick 220ms ease-out;
+  }
+  .hw-radar[data-animate="true"] .hw-radar-slider[data-forward="true"]::after,
+  .hw-radar[data-animate="true"] .hw-radar-slider[data-forward="true"] > span {
+    transition: transform 480ms cubic-bezier(0.25, 0.2, 0.2, 1);
+  }
+  .hw-radar[data-animate="true"] .hw-radar-playback button:first-child svg {
+    animation: hw-radar-play 300ms cubic-bezier(0.2, 0.8, 0.3, 1.4);
+  }
+  .hw-radar[data-animate="true"] button svg,
+  .hw-radar[data-animate="true"] .hw-radar-slider > span::after {
+    transition: transform 240ms cubic-bezier(0.2, 0.8, 0.3, 1.4);
+  }
+  .hw-radar[data-animate="true"] button:enabled:hover svg,
+  .hw-radar[data-animate="true"] .hw-radar-slider:is(:hover, :focus-within) > span::after {
+    transform: scale(1.2);
+  }
+  .hw-radar[data-animate="true"] button:enabled:active svg {
+    transform: scale(0.85);
+    transition-duration: 80ms;
+  }
+}
+@keyframes hw-radar-ping {
+  from {
+    opacity: 0.85;
+    transform: scale(0.9);
+  }
+  to {
+    transform: scale(3.2);
+    opacity: 0;
+  }
+}
+@keyframes hw-radar-sweep {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@keyframes hw-radar-tick {
+  from {
+    opacity: 0.65;
+    transform: translateY(3px);
+  }
+}
+@keyframes hw-radar-play {
+  from {
+    opacity: 0;
+    transform: rotate(-24deg) scale(0.6);
+  }
+}
+.wx-map h2:has(.hw-atlas-launch) {
+  padding-block: 11px;
+}
+.hw-atlas-launch {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  letter-spacing: -0.015em;
+  font-weight: 650;
+  color: var(--mint);
+  background: var(--mint-bg);
+  padding: 7px 12px;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--mint) 23%, transparent);
+}
+.hw-atlas-launch:hover {
+  background: var(--mint);
+  color: var(--bg);
+}
+.hw-atlas-launch svg {
+  transition: transform 0.38s;
+}
+.hw-atlas-launch:hover svg {
+  transform: rotate(30deg);
+}
+.hw-atlas-dialog {
+  background: #061424;
+  overflow: hidden;
+  color-scheme: dark;
+}
+.hw-atlas-wait,
+.hw-radar-wait {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #bed3ec;
+}
+.hw-atlas-close {
+  position: absolute;
+  z-index: 10;
+  right: 18px;
+  top: 17px;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  background: #091828eb;
+  border: 1px solid #cae9ff33;
+  color: #edf9ff;
+  border-radius: 13px;
+}
+.hw-atlas-close:hover {
+  background: #234058;
+}
+@media (max-width: 530px) {
+  .hw-radar-long {
+    display: none;
+  }
+}
+@media (max-width: 760px), (max-height: 520px) {
+  .hw-atlas-close {
+    top: 10px;
+    right: 10px;
+    width: 37px;
+    height: 37px;
+  }
+}

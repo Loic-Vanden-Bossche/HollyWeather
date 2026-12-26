@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>HollyWeather</title>
+  <defs>
+    <radialGradient id="sky" cx="16%" cy="0%" r="110%">
+      <stop stop-color="#155764"/>
+      <stop offset=".48" stop-color="#102f46"/>
+      <stop offset="1" stop-color="#080f21"/>
+    </radialGradient>
+    <radialGradient id="blue" cx="95%" cy="96%" r="70%">
+      <stop stop-color="#225888" stop-opacity=".85"/>
+      <stop offset="1" stop-color="#1b3870" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="breeze" x1="120" y1="114" x2="412" y2="394" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#befdee"/>
+      <stop offset=".42" stop-color="#5aebc8"/>
+      <stop offset="1" stop-color="#70caff"/>
+    </linearGradient>
+    <linearGradient id="sun" x2=".35" y2="1">
+      <stop stop-color="#fff5c3"/>
+      <stop offset="1" stop-color="#ffc367"/>
+    </linearGradient>
+    <path id="cloud" d="M126 322C94 312 72 285 72 251C72 211 100 180 140 175C153 126 194 92 246 92C299 92 341 127 355 175C401 173 440 205 440 250C440 292 407 324 365 324H262M151 263H260C311 263 313 190 266 190C247 190 233 201 231 218M114 390H187C232 390 232 322 192 322C175 322 165 331 163 345"/>
+  </defs>
+  <g id="background">
+    <rect width="512" height="512" rx="112" fill="url(#sky)"/>
+    <rect width="512" height="512" rx="112" fill="url(#blue)"/>
+  </g>
+  <!-- Pour l’export maskable, réduire la marque à 84 % autour du centre. Garder les coins opaques pour Android et iOS. -->
+  <g id="mark" transform="translate(0 15)">
+    <g fill="none" stroke-width="31" stroke-linecap="round" stroke-linejoin="round">
+      <use href="#cloud" stroke="#031427" opacity=".38" y="7"/>
+      <use href="#cloud" stroke="url(#breeze)"/>
+    </g>
+    <path fill="url(#sun)" d="M396 62C400 86 408 94 430 98C408 102 400 110 396 134C392 110 384 102 362 98C384 94 392 86 396 62Z"/>
+  </g>
+</svg>

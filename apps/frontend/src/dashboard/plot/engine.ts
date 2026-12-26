@@ -1,6 +1,7 @@
 import { metrics, type Key, type Point } from "@hollyweather/shared";
 import type { Station } from "../use-station";
-import { axes, geometry, trace, crosshair, type Domain } from "./drawing";
+import { axes, geometry, trace, crosshair, thresholdLine, type Domain } from "./drawing";
+import { thresholdDomain, type ChartThreshold } from "../thresholds";
 import { type Ink, ink, plotStyle as style } from "./style";
 import {
   segments,
@@ -32,6 +33,7 @@ export type PlotInput = {
   end?: number;
   step: number;
   gaps: Gap[];
+  threshold?: ChartThreshold;
 };
 
 const mix = (from: number, to: number, t: number) => from + (to - from) * t;
@@ -84,6 +86,7 @@ export function engine(canvas: HTMLCanvasElement, box: HTMLElement, big: boolean
     input = next;
     const sensor = old && old.metric !== next.metric;
     const period = old && (old.span !== next.span || old.end !== next.end);
+    const changedLimit = old?.threshold?.value !== next.threshold?.value;
     const moving = animate();
     const binary = !metrics[next.metric].interval;
     const last = next.data.at(-1)?.[0];
@@ -106,6 +109,7 @@ export function engine(canvas: HTMLCanvasElement, box: HTMLElement, big: boolean
       !old ||
       sensor ||
       period ||
+      changedLimit ||
       old.data !== next.data ||
       old.recent !== next.recent ||
       old.step !== next.step ||
@@ -118,9 +122,12 @@ export function engine(canvas: HTMLCanvasElement, box: HTMLElement, big: boolean
       columns = 0;
       const start = (frame?.end ?? next.clock(now)) - next.span;
       const first = next.end === undefined && !binary ? Math.max(0, lowerBound(points, start) - 1) : 0;
-      const bounds = limits(points, metrics[next.metric].decimals, binary, first);
+      const bounds = thresholdDomain(
+        limits(points, metrics[next.metric].decimals, binary, first),
+        next.threshold?.value,
+      );
       rescale(bounds, !old || !moving || sensor || !old.data.length || !next.data.length, now);
-      if (period && moving && !sensor && next.data.length) {
+      if ((period || changedLimit) && old && moving && !sensor && old.data.length && next.data.length) {
         from = domain;
         goal = bounds;
         scaleStart = now;
@@ -143,13 +150,18 @@ export function engine(canvas: HTMLCanvasElement, box: HTMLElement, big: boolean
           intro = -Infinity;
         }
       }
-    } else if (old.light === next.light && old.animate === next.animate) return;
+    } else if (
+      old.light === next.light &&
+      old.animate === next.animate &&
+      old.threshold?.state === next.threshold?.state
+    )
+      return;
     scheduler.wake();
   }
   function draw(now: number) {
     const w = canvas.clientWidth,
       h = canvas.clientHeight;
-    if (!input || w < 90 || h < 50) return Infinity;
+    if (!input || w < 60 || h < 26) return Infinity;
     const dpr = window.devicePixelRatio || 1;
     if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
       canvas.width = Math.round(w * dpr);
@@ -172,7 +184,7 @@ export function engine(canvas: HTMLCanvasElement, box: HTMLElement, big: boolean
     if (!moving) scaleDuration = 0;
     if (scaleDuration && now >= scaleStart + scaleDuration) scaleDuration = 0;
     domain = scaleDuration ? blend(from, goal, ease((now - scaleStart) / scaleDuration)) : goal;
-    const g = geometry(w, h, big, domain, frame);
+    const g = geometry(w, h, big, domain, frame, !!input.threshold);
     if (columns !== g.width) {
       columns = g.width;
       visible = forViewport(raw, { end: target, span }, columns, binary);
@@ -182,7 +194,8 @@ export function engine(canvas: HTMLCanvasElement, box: HTMLElement, big: boolean
     const fade = moving ? ease((now - switched) / style.switch) : 1;
     const tip = frame.end - frame.span * (1 - reveal);
     ctx.globalAlpha = fade;
-    axes(ctx, g, palette, binary, metrics[metric].decimals);
+    axes(ctx, g, palette, binary, metrics[metric].decimals, input.threshold?.value);
+    if (input.threshold) thresholdLine(ctx, g, input.threshold, input.light);
     if (zoom && zoom.aligned) {
       // Utiliser la série la plus longue, reprojetée suivant ses dates à chaque image.
       const source = span < zoom.from.span ? zoom.previous : raw;

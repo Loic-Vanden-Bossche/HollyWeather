@@ -22,6 +22,26 @@ Le port MQTT est réservé au réseau local et ne nécessite aucune redirection
 Internet. Le serveur requiert l’authentification MQTT et distingue les droits
 de publication de la station des droits de lecture du backend.
 
+## Application mobile et notifications
+
+L’ingress d’installation expose uniquement le manifeste et les neuf icônes à des chemins exacts.
+Le tableau de bord, le service worker et l’API des alertes restent derrière Google.
+Le serveur vérifie les abonnements toutes les cinq minutes et enregistre ses clés VAPID, les
+abonnements, les réglages et les 60 derniers envois par appareil dans `/data/alerts.sqlite`
+sur le volume persistant. Ce fichier est privé et séparé des exports. Le préserver lors des
+migrations. Sa perte impose une nouvelle activation sur chaque appareil. Conserver une seule
+réplique pour cet ordonnanceur.
+
+La politique réseau autorise les sorties HTTPS vers les adresses IPv4 publiques. Le serveur
+transmet les coordonnées du lieu surveillé à Open-Meteo et, en métropole, à
+[l’API géographique de l’État](https://geo.api.gouv.fr/decoupage-administratif/communes).
+Il consulte la [vigilance Météo-France](https://www.data.gouv.fr/datasets/vigilance-meteorologique).
+L’API contrôle les destinations Web Push avant enregistrement. Les relais des navigateurs
+reçoivent les messages chiffrés. Une réponse 404 ou 410 du relais retire l’abonnement.
+Les sessions OAuth et les clés ne doivent jamais apparaître dans les journaux.
+
+## Configuration et mise à jour
+
 Pour une station sur un autre sous-réseau, renseigner `station_iot_ip` dans
 `infra/station.auto.tfvars` (ignoré par Git). Terraform autorise cette adresse
 IPv4 seule vers le broker. Si son bail DHCP change, mettre à jour cette valeur
@@ -107,6 +127,26 @@ comme seul utilisateur de test. L’identifiant client Web dédié utilise
 Le JSON du client et la clé de signature du cookie sont conservés dans
 `.data/deploy/`, hors Git. Une modification du Secret OAuth nécessite le
 redémarrage du déploiement `hollyweather-google-auth`.
+
+Le [portail HollyWeather](portal/sign_in.html) et sa [page d’erreur](portal/error.html)
+sont servis par le proxy. Terraform déclenche un redémarrage quand les modèles ou
+la liste des comptes autorisés changent. Le bouton ouvre le site de Google avec les
+seules permissions `openid email`. Google peut demander le consentement lors d’une
+nouvelle connexion pour accorder le renouvellement en arrière-plan.
+
+Le cookie `__Host-hollyweather` est limité à l’hôte, avec `Secure`, `HttpOnly` et
+`SameSite=Lax`. Chaque renouvellement réussi reporte son expiration à 90 jours.
+Le proxy tente le renouvellement à la première requête après 45 minutes. Nginx
+relaie le cookie mis à jour. Pour les écrans qui gardent un flux SSE ouvert, le
+tableau de bord interroge aussi `/oauth2/auth` toutes les dix minutes quand il est
+visible et au retour au premier plan. Une interruption réseau entraîne une nouvelle
+tentative. Un refus 401 ou 403 ramène au portail en conservant la destination.
+
+Dans **Réglages → Se déconnecter**, la déconnexion s’applique au navigateur courant
+et prévient les autres onglets. Les préférences locales sont conservées. Après une
+longue absence, une suppression des cookies ou une
+[révocation par Google](https://developers.google.com/identity/protocols/oauth2#expiration),
+une nouvelle identification peut être nécessaire.
 
 [Configuration Google pour OAuth2 Proxy](https://oauth2-proxy.github.io/oauth2-proxy/configuration/providers/#google-auth-provider) · [Intégration OAuth dans nginx](https://kubernetes.github.io/ingress-nginx/examples/auth/oauth-external-auth/)
 

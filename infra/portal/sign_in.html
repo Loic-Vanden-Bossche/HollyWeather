@@ -1,0 +1,209 @@
+{{define "sign_in.html"}}{{template "portal" .}}{{end}}
+{{define "portal"}}<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#07121f">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; img-src 'self'; manifest-src 'self'; style-src 'unsafe-inline'; form-action 'self' https://accounts.google.com">
+  <title>{{if eq .StatusCode 200}}Connexion{{else}}Accès à la station{{end}} · HollyWeather</title>
+  <link rel="icon" href="/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <style>
+    * {box-sizing:border-box}
+    :root {color-scheme:dark; font-family:Inter, system-ui, -apple-system, "Segoe UI", sans-serif; background:#07121f; color:#f5faff; --mint:#68e9c6}
+    body {margin:0;min-height:100vh;min-height:100svh;display:grid;place-items:center;isolation:isolate;padding:24px 18px}
+    .night {position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:-1;
+      background:radial-gradient(ellipse at 74% 69%,#58d4c378,transparent 50%),
+        radial-gradient(ellipse at 8% 52%,#1d779a85,transparent 55%),
+        linear-gradient(#060e1e 0%,#0d2745 36%,#2c7883 62%,#8edcbf 72%,#0c2537 86%)}
+    .night svg {position:absolute;width:100%;display:block}
+    .sky {top:0;height:73%}
+    .land {bottom:0;height:53%}
+    .glow {position:absolute;width:88vw;height:20vw;top:17%;left:13%;transform:rotate(-25deg);
+      background:linear-gradient(180deg,transparent 5%,#39e0bd27 82%,#62fada60 94%,transparent 100%);filter:blur(40px);opacity:.64}
+    .moon {position:absolute;top:16%;right:18%;height:clamp(54px,7vw,100px);aspect-ratio:1;border-radius:50%;
+      background:linear-gradient(155deg,#f7fff7,#b6ebe9);
+      box-shadow:0 0 25px #c9fcf84d,0 0 95px 28px #76eee630,0 0 180px 58px #7cefe623}
+    .moon:before,.moon:after {content:"";position:absolute;inset:-38%;border:1px solid #c5f8ff21;border-radius:inherit}
+    .moon:after {inset:-85%;border-color:#c5f8ff10}
+    .night .station {bottom:13%;left:6%;width:clamp(150px,21vw,405px);height:auto;color:#061a28}
+    main {width:min(100%,444px);padding:38px 38px 31px;position:relative;overflow:hidden;
+      background:linear-gradient(145deg,#132739ef,#081523f7 70%);backdrop-filter:blur(24px);
+      border:1px solid #d6fffc33;border-radius:29px;box-shadow:0 24px 100px #020b1a66,inset 0 1px #ffffff08}
+    main:before {content:"";position:absolute;top:0;left:8%;width:65%;height:1px;background:linear-gradient(90deg,transparent,#82f3d9b8,transparent)}
+    .row,.brand,.scope,.remember,button {display:flex;align-items:center}
+    .row {justify-content:space-between;gap:12px}
+    .brand {font-size:21px;letter-spacing:-.95px;font-weight:690}
+    .brand svg {margin-right:8px;width:36px}
+    .brand svg,.brand span {color:var(--mint)}
+    .scope {font-size:12px;line-height:1;gap:6px;color:#c5d8e6;font-weight:540;border:1px solid #b5d3ec24;border-radius:20px;padding:7px 10px;background:#a2c2d009}
+    h1 {font-size:clamp(1.9rem,5vw,2.38rem);font-weight:620;letter-spacing:-.05em;line-height:1.12;margin:38px 0 12px;text-wrap:balance}
+    p {font-size:15px;line-height:1.55;letter-spacing:-.015em;margin:0;color:#b9cddd;max-width:36ch;text-wrap:pretty}
+    form {margin:29px 0 19px}
+    button {font:550 15px/1.35 Roboto, system-ui, sans-serif;justify-content:center;gap:12px;padding:14px 12px;min-height:52px;
+      border-radius:14px;border:1px solid #fff;cursor:pointer;background:#fff;color:#161e27;width:100%;transition:transform .18s,box-shadow .22s}
+    button:hover {box-shadow:0 6px 26px #7fe6ce24;transform:translateY(-2px)}
+    button:active {transform:translateY(0)}
+    button:focus-visible {outline:3px solid var(--mint);outline-offset:5px}
+    .remember {gap:8px;justify-content:center;font-size:12px;line-height:1.5;color:#a6becf}
+    .remember svg {color:var(--mint);flex:none}
+    @media (max-width:740px) {
+      main {padding:29px 24px 25px;border-radius:23px}
+      .moon {top:8%;right:16%}
+      .night .land,.night .sky {width:160%;left:-30%}
+      .night .station {width:140px;bottom:8%;left:1%}
+      .brand {font-size:19px}
+      .brand svg {width:32px}
+      h1 {margin-top:32px}
+    }
+    @media(max-width:370px) {
+      main {padding:26px 18px}
+      .scope {border:0;background:none;padding:0}
+      .brand {font-size:17px}
+      .remember {font-size:11px}
+    }
+    @media(max-height:560px){
+      main{padding-block:22px}
+      h1 {margin-top:20px}
+      form{margin:18px 0 14px}
+      .moon {right:5%;top:9%}
+    }
+    @media(max-width:580px) and (max-height:750px){
+      .night .station{display:none}
+    }
+    @media(prefers-reduced-motion:no-preference) {
+      main {animation:open .6s cubic-bezier(.2,.8,.2,1) both}
+      .glow {animation:drift 15s ease-in-out infinite alternate}
+      .cloud {animation:breeze 45s ease-in-out infinite alternate}
+      .rotor {transform-origin:92px 46px;animation:rotate 9s linear infinite}
+      .beacon {animation:blink 4s ease-in-out infinite}
+      .stars {animation:twinkle 5s ease-in-out infinite alternate}
+    }
+    @keyframes open {from{opacity:0;transform:translateY(10px)}}
+    @keyframes drift {to{opacity:.95;transform:translate(-9%,3%) rotate(-18deg)}}
+    @keyframes breeze {from{transform:translateX(-4%)} to{transform:translateX(6%)}}
+    @keyframes rotate {to{transform:rotate(360deg)}}
+    @keyframes blink {0%,15%,100%{opacity:1} 20%,95%{opacity:.28}}
+    @keyframes twinkle {from{opacity:.38}to{opacity:1}}
+  </style>
+</head>
+<body>
+  <div class="night" aria-hidden="true">
+    <div class="glow"></div>
+    <svg class="sky" viewBox="0 0 1600 700" preserveAspectRatio="xMidYMin slice" fill="none">
+      <defs>
+        <pattern id="stars" width="370" height="340" patternUnits="userSpaceOnUse">
+          <path stroke="#dbf9ff" stroke-width="1.8" stroke-linecap="round" opacity=".54" d="M56 119h.1M28 52h.1M149 27h.1M158 183h.1M205 102h.1M297 54h.1M319 219h.1M334 122h.1M83 253h.1M186 314h.1M244 263h.1"/>
+          <path stroke="white" opacity=".42" stroke-linecap="round" d="M309 111h.1M139 84h.1M246 192h.1M95 46h.1M264 172h.1M115 168h.1M23 249h.1M60 282h.1M344 315h.1M109 208h.1M111 256h.1M198 115h.1M314 17h.1M169 295h.1M5 234h.1"/>
+        </pattern>
+        <linearGradient id="veil" x2="0" y2="1"><stop stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient>
+        <mask id="fade"><rect width="1600" height="640" fill="url(#veil)"/></mask>
+      </defs>
+      <rect width="1600" height="640" fill="url(#stars)" mask="url(#fade)"/>
+      <g stroke="#c3eaf9" stroke-width="1" stroke-opacity=".18">
+        <path d="M155 137l75 46 63-28 62 24 33 49 90-36 37-41-57-18-70 95"/>
+      </g>
+      <g class="stars" fill="#cdfdfe">
+        <circle cx="155" cy="137" r="2"/><circle cx="230" cy="183" r="2.6"/><circle cx="293" cy="155" r="1.7"/><circle cx="355" cy="179" r="2.1"/><circle cx="388" cy="228" r="2.7"/><circle cx="478" cy="192" r="2.3"/><circle cx="515" cy="151" r="1.9"/><circle cx="458" cy="133" r="2"/>
+      </g>
+    </svg>
+    <div class="moon"></div>
+    <svg class="sky" viewBox="0 0 1600 700" preserveAspectRatio="none">
+      <g class="cloud" fill="#b9ecea">
+        <path opacity=".13" d="M985 237q80-3 146-24 64-5 80-21 25-18 83-7 32-6 68-22 60-29 150-10l192-9v52q-114-10-213 13-60 12-145 5l-93 15-121 2z"/>
+        <path opacity=".1" d="M1060 271l264-28 84-17 163-1 140-11v20l-202 10-110-1-124 17zM-120 412l220-44q91-26 168-17l102-21 137 2-81 17-201 38-101 5z"/>
+        <path opacity=".07" d="M-98 300q65 7 162-10 75-27 111-16 31 11 107-1l139-5-130 19-114 9L63 319l-182 13z"/>
+      </g>
+    </svg>
+    <svg class="land" viewBox="0 0 1600 510" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="lake" x2="0" y2="1"><stop stop-color="#65b4b4"/><stop offset=".45" stop-color="#247285"/><stop offset="1" stop-color="#0e344b"/></linearGradient>
+        <linearGradient id="peaks" x2="0" y2="1"><stop stop-color="#1f526b"/><stop offset="1" stop-color="#549ba4"/></linearGradient>
+        <linearGradient id="ridge" x2="0" y2="1"><stop stop-color="#11304c"/><stop offset="1" stop-color="#266980"/></linearGradient>
+        <path id="pine" d="M0 0l-6 24 3-2-8 20 5-2-11 20 8-3-11 19 17-3v11h6V73l17 3L9 57l8 3L6 40l5 2-8-20 3 2Z"/>
+        <g id="wood"><use href="#pine" transform="translate(7 20) scale(.8)"/><use href="#pine" x="31"/><use href="#pine" transform="translate(51 24) scale(.74)"/><use href="#pine" transform="translate(71 40) scale(.5)"/><use href="#pine" transform="translate(85 15) scale(.85)"/><use href="#pine" transform="translate(111 29) scale(.73)"/></g>
+        <g id="forest"><use href="#wood"/><use href="#wood" transform="translate(217 6) scale(-.91 .95)"/><use href="#wood" x="208" y="12"/><use href="#wood" transform="translate(309 13) scale(.84)"/></g>
+      </defs>
+      <path fill="url(#peaks)" d="M0 170l62-23 83-52 47 20 25-3 85 45 74-15 58-43 34 8 41-24 87 64 144 36 175-34 105-39 40 14 67-35 45 3 108-65 30 16 31-4 86 55 42-5 90 40 60-17v200H0Z"/>
+      <path fill="#9ad6d8" opacity=".58" d="M1009 114l53 9 67-35 43 2 108-63 30 16 31-4 86 55-95-40-11 7-41-22-12 30-10-9-24 30 5-19-11 12-41 19-49 10 18-11-27-4-78 35Z M361 152l73-53 34 8 41-24 87 64-85-48 12 23-38-11-18 11-27-12Z"/>
+      <path fill="url(#ridge)" d="M0 73l51 22 42-6 54 37 78 22 55 32 78-14 55 19 43-6 75 29 202 20 141 8 102-51 63-24 56 10 91-36 37-3 70-41 67 18 98-18 57-28 85 18v224H0Z"/>
+      <path fill="#16405a" d="M0 142q140 23 263 68l107-7 130 23 141-13 175 32 146 12 108-31 81-30 70 4 58-22 60-3 83-27 178-9v141H0Z"/>
+      <path fill="#0b293e" d="M0 191l179 5 131 43 123 12 102 23h483l188-21 164-61 139-22 91-30v142H0Z"/>
+      <path fill="url(#lake)" d="M0 277h1600v233H0z"/>
+      <path fill="#22546b" opacity=".7" d="M0 279h540l163 23 138 8-93 7-251 16-257 77L0 402zm1600 0h-378l-146 27-118 6 80 7-121 8 237 13 446 55z"/>
+      <path stroke="#bafbf3" opacity=".38" stroke-width="2" d="M693 282h168m211 8h152m-359 3h83m-366 15h97m521 23h145m-485-19h119m-281 16h205m33 8h70m-180 17h81m-341-4h110m188 20h96m-32 19h119m-521 0h118m66 17h43"/>
+      <path fill="#102c41" d="M0 300h277q110 3 174 21l101 20 78 21-168 19-462 12zm1600-68q-275-10-376 62l-163 23 221 3 318 24Z"/>
+      <g fill="#102c41"><use href="#forest" transform="translate(1442 191) scale(.65)"/><use href="#forest" transform="translate(1214 268) scale(.38)"/><use href="#forest" transform="translate(262 285) scale(.45)"/></g>
+      <path fill="#081e31" d="M0 316l168-8 107 36 55 26 205 12 292 57-267 30L0 504zm1600-73-127 26-75 38-92 35-282 60 196 23 380-39Z"/>
+      <g fill="#081e31"><use href="#forest" transform="translate(1242 291) scale(.8)"/><use href="#forest" transform="translate(346 306) scale(-1 .86)"/></g>
+      <path fill="#061524" d="M0 358l129 4 94 42 167 15 130 34 160 9 139 48H0Z M1600 307l-126 22-135 76-179 26-145 15-76 25-97 39h758Z"/>
+      <g fill="#061524"><use href="#forest" transform="translate(1488 275) scale(1.33)"/><use href="#forest" transform="translate(1610 310) scale(-1.3 1.65)"/><use href="#forest" transform="translate(1296 383) scale(-.85 1.18)"/><use href="#forest" transform="translate(32 288) scale(1.36 1.95)"/></g>
+    </svg>
+    <svg class="station" viewBox="0 0 300 267" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <g stroke-width="5">
+        <path d="M151 259V88M91 46v56h126V76m-66 89h-46v-19M151 189l48 70m-48-70-48 70"/>
+        <path d="M189 76h52l-13-8v16l13-8zm-1 0 13-8v16Z" fill="currentColor"/>
+        <rect x="131" y="120" width="40" height="31" rx="3" fill="currentColor"/>
+      </g>
+      <path d="M132 127h38m-38 6h38m-38 6h38" stroke="#25536b" stroke-width="2"/>
+      <path d="M97 149h16l5-16H92Z" fill="currentColor"/>
+      <circle cx="92" cy="46" r="6" fill="currentColor"/>
+      <g class="rotor" stroke-width="3">
+        <g id="cup"><path d="M92 46h32"/><path d="M116 46a9 9 0 0 1 18 0Z" fill="currentColor"/></g>
+        <use href="#cup" transform="rotate(120 92 46)"/><use href="#cup" transform="rotate(240 92 46)"/>
+      </g>
+      <circle class="beacon" cx="151" cy="86" r="3" fill="#92ffd9" stroke="#77ffdb5c" stroke-width="5"/>
+      <path d="M0 267q90-39 201-18l99 18Z" fill="#061524" stroke="none"/>
+    </svg>
+  </div>
+  <main>
+    <div class="row">
+      <div class="brand">
+        <svg aria-hidden="true" viewBox="0 0 42 38" fill="none" stroke="currentColor" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M7.5 25.5a7.5 7.5 0 0 1 1-14.2 11.4 11.4 0 0 1 21.7-.5 7.7 7.7 0 0 1 1.4 15.3h-9.4M10 20h12a3.5 3.5 0 1 0-3.5-3.5M7 31.7h7a3 3 0 1 0-3-3"/>
+        </svg>
+        Holly<span>Weather</span>
+      </div>
+      <span class="scope">
+        <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v2"/>
+        </svg>
+        Accès privé
+      </span>
+    </div>
+    {{if eq .StatusCode 200}}
+    <h1>Bienvenue</h1>
+    <p>Connecte-toi pour retrouver ta station météo, tes prévisions et ton radar.</p>
+    {{else if eq .StatusCode 403}}
+    <h1>Accès refusé</h1>
+    <p>Vérifie que tu utilises le compte Google autorisé à accéder à cette station.</p>
+    {{else}}
+    <h1>Connexion interrompue</h1>
+    <p>La connexion n’a pas abouti. Relance-la pour accéder à ta station.</p>
+    {{end}}
+    <form method="get" action="{{.ProxyPrefix}}/start">
+      <input type="hidden" name="rd" value="{{if and (eq .StatusCode 200) .Redirect}}{{.Redirect}}{{else}}/{{end}}">
+      <button type="submit">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 48 48">
+          <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+          <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6C44.4 38.02 46.98 31.84 46.98 24.55z"/>
+          <path fill="#FBBC05" d="M10.53 28.59C10.04 27.14 9.76 25.6 9.76 24s.28-3.14.77-4.59l-7.98-6.19A23.7 23.7 0 0 0 0 24c0 3.88.93 7.54 2.56 10.78l7.97-6.19z"/>
+          <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+        </svg>
+        Continuer avec Google
+      </button>
+    </form>
+    <div class="remember">
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M12 2 4 5v6q0 7 8 11 8-4 8-11V5Z M8.7 11.7l2.2 2.2 4.7-5"/>
+      </svg>
+      Tu resteras connecté sur cet appareil.
+    </div>
+  </main>
+</body>
+</html>
+{{end}}

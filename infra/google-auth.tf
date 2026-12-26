@@ -12,6 +12,8 @@ resource "kubernetes_config_map_v1" "google_auth" {
   }
   data = {
     "allowed-emails" = "${local.allowed_google_user}\n"
+    "sign_in.html"   = file("${path.module}/portal/sign_in.html")
+    "error.html"     = file("${path.module}/portal/error.html")
   }
 }
 
@@ -28,7 +30,7 @@ resource "kubernetes_deployment_v1" "google_auth" {
       metadata {
         labels = local.oauth_labels
         annotations = {
-          "hollyweather/allowed-emails-sha256" = sha256(kubernetes_config_map_v1.google_auth.data["allowed-emails"])
+          "hollyweather/portal-sha256" = sha256(jsonencode(kubernetes_config_map_v1.google_auth.data))
         }
       }
       spec {
@@ -45,6 +47,8 @@ resource "kubernetes_deployment_v1" "google_auth" {
           args = [
             "--provider=google",
             "--scope=openid email",
+            # Google fournit le jeton de renouvellement lors du consentement.
+            "--prompt=consent",
             "--redirect-url=https://${var.hostname}/oauth2/callback",
             "--reverse-proxy=true",
             "--whitelist-domain=${var.hostname}",
@@ -56,9 +60,10 @@ resource "kubernetes_deployment_v1" "google_auth" {
             "--cookie-secure=true",
             "--cookie-httponly=true",
             "--cookie-samesite=lax",
-            "--cookie-expire=12h",
-            "--banner=HollyWeather",
-            "--footer=-",
+            "--cookie-expire=2160h",
+            "--cookie-refresh=45m",
+            "--custom-templates-dir=/etc/hollyweather",
+            "--auth-logging-format={{.Timestamp}} {{.Status}}",
             "--request-logging=false",
           ]
           dynamic "env" {

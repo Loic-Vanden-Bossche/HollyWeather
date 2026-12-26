@@ -1,0 +1,228 @@
+.hw-choice {
+  min-width: 0;
+  max-width: 100%;
+  text-align: left;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 520;
+  letter-spacing: -0.012em;
+}
+.hw-trigger {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 9px 12px;
+  min-height: 40px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  text-align: left;
+  transition:
+    background 0.2s,
+    border-color 0.2s,
+    box-shadow 0.25s,
+    scale 0.2s;
+}
+.hw-trigger:hover {
+  border-color: color-mix(in srgb, var(--blue) 45%, var(--line));
+}
+.hw-trigger[aria-expanded="true"] {
+  border-color: var(--mint);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--mint) 12%, transparent);
+}
+.hw-trigger > span {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  animation: hw-picked 0.28s ease-out;
+}
+.hw-chevron {
+  margin-left: auto;
+  color: var(--dim);
+  transition:
+    rotate 0.35s cubic-bezier(0.2, 0.8, 0.25, 1.3),
+    color 0.2s;
+}
+.hw-trigger[aria-expanded="true"] .hw-chevron {
+  rotate: 180deg;
+  color: var(--mint);
+}
+.hw-trigger > svg:first-child,
+.hw-menu [role="option"] > svg:first-child {
+  color: var(--blue);
+}
+.hw-choice-sensor .hw-trigger {
+  background: var(--soft);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+.hw-choice-sensor .hw-chevron {
+  margin-left: 7px;
+}
+.hw-choice-export {
+  margin-top: 7px;
+}
+.hw-choice-export .hw-trigger {
+  background: var(--bg);
+}
+.hw-choice-mini {
+  flex: none;
+}
+.hw-choice-mini .hw-trigger {
+  font-size: 12px;
+  background: var(--soft);
+  padding: 4px 7px;
+  min-height: 28px;
+  gap: 4px;
+  border-radius: 8px;
+}
+.hw-choice-date .hw-trigger {
+  padding-block: 5px;
+  min-height: 38px;
+}
+.hw-choice-date .hw-trigger > .hw-sky {
+  width: 24px;
+  height: 24px;
+}
+.hw-compact {
+  display: none;
+}
+.hw-menu {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  z-index: 2000;
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid color-mix(in srgb, var(--dim) 18%, var(--line));
+  border-radius: 15px;
+  box-shadow:
+    0 16px 52px #01081745,
+    0 3px 9px #01081722;
+  padding: 6px;
+  overscroll-behavior: contain;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+  touch-action: pan-y;
+  font-size: 13px;
+  line-height: 1.35;
+  user-select: none;
+  transform-origin: top center;
+  animation: hw-unfold 0.23s cubic-bezier(0.21, 0.76, 0.22, 1);
+}
+.hw-menu[data-side="above"] {
+  transform-origin: bottom center;
+}
+.hw-group {
+  color: var(--dim);
+  font-size: 10px;
+  font-weight: 670;
+  letter-spacing: 0.085em;
+  text-transform: uppercase;
+  padding: 10px 11px 6px;
+}
+.hw-menu [role="option"] {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  min-height: 40px;
+  border-radius: 9px;
+  cursor: pointer;
+  transition:
+    background 0.14s,
+    color 0.14s;
+}
+.hw-menu [role="option"] span {
+  flex: 1;
+}
+.hw-menu [role="option"] small {
+  font-size: 11.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+}
+.hw-menu [role="option"] i {
+  width: 16px;
+}
+.hw-menu [role="option"][data-active="true"] {
+  background: var(--soft);
+}
+.hw-menu [role="option"][aria-selected="true"] {
+  color: var(--mint);
+  background: var(--mint-bg);
+  font-weight: 620;
+}
+.hw-menu [role="option"][aria-selected="true"][data-active="true"] {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mint) 32%, transparent);
+}
+.hw-menu [role="option"] > svg:first-child {
+  transition: scale 0.18s ease-out;
+}
+.hw-menu [data-active="true"] > svg:first-child {
+  scale: 1.13;
+}
+.hw-menu .hw-selected {
+  animation: hw-picked 0.32s ease-out;
+}
+.hw-trigger .hw-metric-icon,
+.hw-menu .hw-metric-icon {
+  color: var(--tint) !important;
+}
+.light .hw-metric-icon {
+  filter: brightness(0.65);
+}
+@keyframes hw-unfold {
+  from {
+    opacity: 0;
+    transform: scale(0.97, 0.91);
+  }
+}
+@keyframes hw-picked {
+  from {
+    opacity: 0;
+    translate: 0 4px;
+  }
+}
+@media (max-width: 700px) {
+  .wx-interval .hw-choice-date {
+    flex: 1;
+  }
+  .wx-interval .hw-trigger {
+    font-size: 12px;
+    padding-inline: 8px;
+    gap: 5px;
+  }
+  .hw-choice-sensor .hw-trigger {
+    font-size: 14px;
+  }
+}
+@media (max-width: 475px) {
+  .hw-full {
+    display: none;
+  }
+  .hw-compact {
+    display: inline;
+  }
+}
+@media (max-width: 400px) {
+  .wx-interval .hw-trigger > svg:first-child {
+    display: none;
+  }
+  .hw-menu [role="option"] {
+    gap: 7px;
+  }
+}
+@media (pointer: coarse) {
+  .hw-menu [role="option"] {
+    min-height: 46px;
+  }
+  .hw-choice-mini .hw-trigger {
+    min-height: 34px;
+  }
+}

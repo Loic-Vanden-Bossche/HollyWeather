@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { keys, periods, type Period } from "@hollyweather/shared";
 import { menu } from "./metrics";
 import { defaults, type Options } from "./model";
+import { restoreThresholds } from "./thresholds";
 
 const storageKey = "hollyweather";
 
@@ -37,10 +38,25 @@ function restore(raw: string | null): Options {
     const key = saved.cards?.[id];
     if (key && options.some((choice) => choice === key)) cards[id] = key;
   }
+  const place = saved.place;
   return {
+    place:
+      place &&
+      typeof place.name === "string" &&
+      place.name.trim() &&
+      typeof place.country === "string" &&
+      (!place.region || typeof place.region === "string") &&
+      Number.isFinite(place.lat) &&
+      Math.abs(place.lat) <= 90 &&
+      Number.isFinite(place.lon) &&
+      Math.abs(place.lon) <= 180
+        ? place
+        : defaults.place,
     room: (typeof saved.room === "string" && saved.room.trim().slice(0, 24)) || defaults.room,
     light: typeof saved.light === "boolean" ? saved.light : defaults.light,
     animate: typeof saved.animate === "boolean" ? saved.animate : defaults.animate,
+    alwaysShowThresholds: saved.alwaysShowThresholds === true,
+    thresholds: restoreThresholds(saved.thresholds),
     page: saved.page === 1 || saved.page === 2 ? saved.page : defaults.page,
     period: readPeriod(saved.period),
     historyKey: saved.historyKey && keys.includes(saved.historyKey) ? saved.historyKey : defaults.historyKey,

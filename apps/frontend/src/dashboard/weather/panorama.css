@@ -1,0 +1,153 @@
+/* Distances exprimées dans le repère du SVG, identiques en mode station et navigateur.
+   Une animation par plan, sans filtre animé ni minuterie JavaScript. */
+@media (prefers-reduced-motion: no-preference) {
+  .wx-art .wx-horizon {
+    animation: wx-breathe 7s ease-in-out infinite alternate;
+  }
+  .wx-art .wx-high-clouds {
+    animation: wx-cloud-passage 69s linear -14s infinite;
+  }
+  .wx-art .wx-low-clouds {
+    animation: wx-cloud-passage 37s linear -29s infinite;
+  }
+  .wx-art .wx-haze {
+    animation: wx-cloud-passage 21s linear -3s infinite;
+  }
+  .wx-art .wx-gust {
+    animation: wx-wind 5.3s ease-in-out -1.7s infinite;
+  }
+  .wx-art .wx-gust-low {
+    animation-duration: 6.8s;
+    animation-delay: -5.3s;
+  }
+  .wx-art .wx-starlight {
+    animation: wx-glimmer 2.8s ease-in-out infinite alternate;
+  }
+  .wx-art .wx-meteor {
+    animation: wx-meteor 22s linear -4s infinite;
+  }
+  .wx-art .wx-traffic {
+    animation: wx-road 9s linear -2.8s infinite;
+  }
+  .wx-art .wx-traffic-back {
+    animation: wx-road 11.6s linear -6.1s infinite reverse;
+  }
+  .wx-art .wx-wave {
+    animation: wx-shimmer 2.1s ease-in-out infinite alternate;
+  }
+  .wx-art .wx-showers {
+    animation: wx-falling 0.6s linear infinite;
+  }
+  .wx-art .wx-showers-far {
+    animation-duration: 0.85s;
+  }
+  .wx-art .wx-snow .wx-showers {
+    animation: wx-flurries 5.2s linear infinite;
+  }
+  .wx-art .wx-snow .wx-showers-far {
+    animation-duration: 8.6s;
+    animation-delay: -2.2s;
+  }
+}
+
+@keyframes wx-cloud-passage {
+  to {
+    transform: translateX(-760px);
+  }
+}
+@keyframes wx-breathe {
+  from {
+    transform: translateX(76px);
+    opacity: 0.32;
+  }
+  to {
+    transform: translateX(-82px);
+    opacity: 0.85;
+  }
+}
+@keyframes wx-glimmer {
+  from {
+    opacity: 0.23;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes wx-wind {
+  0% {
+    transform: translateX(98px);
+    opacity: 0;
+  }
+  29% {
+    opacity: 0.65;
+  }
+  67%,
+  100% {
+    transform: translate(-290px, -10px);
+    opacity: 0;
+  }
+}
+@keyframes wx-meteor {
+  0%,
+  91% {
+    opacity: 0;
+    transform: translate(80px, -26px);
+  }
+  94% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-170px, 55px);
+  }
+}
+@keyframes wx-road {
+  0% {
+    transform: translate(790px, 224px);
+    opacity: 0;
+  }
+  13% {
+    opacity: 0.98;
+  }
+  33% {
+    transform: translate(631px, 216px);
+  }
+  70% {
+    transform: translate(454px, 231px);
+    opacity: 0.91;
+  }
+  100% {
+    transform: translate(310px, 228px);
+    opacity: 0;
+  }
+}
+@keyframes wx-shimmer {
+  from {
+    transform: translate(-9px, 1px);
+    opacity: 0.14;
+  }
+  to {
+    transform: translate(11px, -1px);
+    opacity: 0.92;
+  }
+}
+/* Les deux boucles retombent sur la tuile suivante, haute de 120 unités. */
+@keyframes wx-falling {
+  to {
+    transform: translateY(120px);
+  }
+}
+@keyframes wx-flurries {
+  25% {
+    transform: translate(-11px, 30px);
+  }
+  50% {
+    transform: translate(0, 60px);
+  }
+  75% {
+    transform: translate(11px, 90px);
+  }
+  100% {
+    transform: translateY(120px);
+  }
+}

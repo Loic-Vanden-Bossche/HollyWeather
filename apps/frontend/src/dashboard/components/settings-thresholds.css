@@ -1,0 +1,239 @@
+.app dialog:has(.hw-prefs) {
+  width: min(94vw, 494px);
+  max-height: 94dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+.dialog-content:has(.hw-prefs) {
+  padding: 18px 22px 22px;
+}
+.settings.hw-prefs {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  margin-top: 16px;
+}
+.hw-session-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.hw-session-actions .submit,
+.hw-session-actions .hw-sign-out {
+  flex: 1 0 auto;
+}
+.hw-session-actions .hw-sign-out {
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--soft);
+  color: var(--text);
+  padding: 11px 15px;
+  font-size: 14px;
+  font-weight: 580;
+}
+.hw-session-actions .hw-sign-out:hover {
+  border-color: var(--dim);
+}
+.app.hw-session-end {
+  display: grid;
+  min-height: 100dvh;
+  place-items: center;
+}
+.hw-prefs label:has(input[type="checkbox"]) {
+  cursor: pointer;
+  gap: 12px;
+}
+.hw-prefs input[type="checkbox"] {
+  flex: none;
+}
+.hw-thresholds {
+  --invalid: #ff9a90;
+}
+.light .hw-thresholds {
+  --invalid: #ac2730;
+}
+.hw-thresholds p {
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--dim);
+}
+.hw-thresholds > p {
+  margin-top: 5px;
+}
+.hw-limit-scale {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 14px;
+  font-weight: 580;
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 5px;
+}
+.hw-limit-scale span::before {
+  content: "";
+  display: inline-block;
+  vertical-align: middle;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: currentColor;
+  margin-right: 5px;
+}
+.hw-threshold-editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  margin-top: 12px;
+  padding: 14px;
+  background: color-mix(in srgb, var(--soft) 64%, var(--panel));
+  border: 1px solid var(--line);
+  border-radius: 15px;
+}
+.hw-threshold-title,
+.hw-threshold-title h3,
+.hw-threshold-input,
+.hw-threshold-input button,
+.hw-threshold-reset {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.hw-threshold-title {
+  justify-content: space-between;
+}
+.hw-threshold-title h3 {
+  font-size: 14px;
+  font-weight: 620;
+}
+.hw-threshold-title svg {
+  color: var(--blue);
+}
+.hw-threshold-title span {
+  font-size: 11px;
+  font-weight: 610;
+  color: var(--mint);
+  background: var(--mint-bg);
+  padding: 3px 8px;
+  border-radius: 7px;
+}
+.hw-threshold-title [data-error="true"] {
+  color: var(--invalid);
+  background: color-mix(in srgb, var(--invalid) 10%, transparent);
+}
+.hw-threshold-editor .hw-choice {
+  margin: 0;
+}
+.hw-threshold-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.hw-threshold-input {
+  padding-right: 4px;
+  border-radius: 11px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  gap: 4px;
+}
+.hw-threshold-input:focus-within {
+  border-color: var(--mint);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--mint) 12%, transparent);
+}
+.hw-threshold-input[data-error="true"] {
+  border-color: var(--invalid);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--invalid) 12%, transparent);
+}
+.hw-threshold-input span {
+  font-size: 12px;
+  color: var(--dim);
+}
+.hw-prefs .hw-threshold-input input[type="number"] {
+  margin: 0;
+  padding: 8px 0 8px 11px;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  font-size: 16px;
+  font-weight: 570;
+  outline: none;
+  scroll-margin-block: 70px;
+}
+.hw-threshold-input input::placeholder {
+  font-size: 13px;
+  color: var(--dim);
+  font-weight: 470;
+}
+.hw-threshold-input button {
+  justify-content: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  color: var(--dim);
+  outline-offset: -1px;
+}
+.hw-threshold-input button:enabled:hover {
+  color: var(--text);
+  background: var(--soft);
+}
+.hw-threshold-input button:disabled {
+  visibility: hidden;
+}
+.hw-threshold-reset {
+  padding: 5px 11px;
+  border-radius: 11px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--mint);
+  font-size: 12px;
+  line-height: 1.3;
+  font-weight: 590;
+  text-align: left;
+}
+.hw-threshold-reset small {
+  display: block;
+  color: var(--dim);
+  font-size: 11px;
+  font-weight: 500;
+}
+.hw-threshold-reset:enabled:hover {
+  border-color: var(--mint);
+}
+.hw-threshold-reset:disabled {
+  color: var(--dim);
+  background: transparent;
+  cursor: default;
+}
+.hw-thresholds [role="alert"] {
+  color: var(--invalid);
+  font-weight: 550;
+}
+@media (max-width: 460px) {
+  .dialog-content:has(.hw-prefs) {
+    padding: 14px;
+  }
+  .hw-threshold-editor {
+    padding: 10px;
+  }
+  .hw-threshold-row {
+    gap: 7px;
+  }
+  .hw-threshold-reset {
+    padding-inline: 8px;
+    gap: 5px;
+  }
+  .hw-threshold-editor .hw-trigger > span {
+    white-space: normal;
+  }
+}
+@media (max-width: 365px) {
+  .hw-threshold-reset svg {
+    display: none;
+  }
+  .hw-threshold-input button {
+    width: 26px;
+  }
+}

@@ -86,16 +86,12 @@ export const format = (key: Key, value?: number, delta = false) => {
   if (!metrics[key].interval) return value ? "Oui" : "Non";
   return numbers[metrics[key].decimals].format(delta ? Math.abs(value) : value);
 };
+const boundary = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 3 });
+export const formatThreshold = (key: Key, value: number) =>
+  boundary.format(value) + (metrics[key].unit === "indice" ? "" : " " + metrics[key].unit);
 const clock = new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
 const minute = new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit" });
-const date = new Intl.DateTimeFormat("fr-FR", {
-  weekday: "long",
-  day: "numeric",
-  month: "long",
-  year: "numeric",
-});
 export const time = (ms: number, seconds = true) => (ms ? (seconds ? clock : minute).format(ms) : "—");
-export const today = (ms: number) => (ms ? date.format(ms) : "");
 
 export function color(key: Key) {
   return { "--tint": styles[key].color } as CSSProperties;

@@ -1,0 +1,488 @@
+/* L’affichage dédié occupe le viewport, y compris sans API Fullscreen. */
+html.station-locked,
+html.station-locked body {
+  overflow: hidden;
+  overscroll-behavior: none;
+  height: 100%;
+  touch-action: none;
+  cursor: none;
+}
+.wall,
+.wall * {
+  pointer-events: none !important;
+  touch-action: none !important;
+  user-select: none;
+  cursor: none !important;
+}
+.app.wall {
+  --gap: 1.35vmin;
+  gap: var(--gap);
+  --r: 1.9vmin;
+  position: fixed;
+  inset: 0;
+  display: grid;
+  min-height: 0;
+  height: 100dvh;
+  overflow: hidden;
+  grid-template-columns: minmax(0, 1.28fr) minmax(0, 1fr);
+  grid-template-rows: 6vh minmax(0, 39fr) minmax(0, 33fr) minmax(0, 28fr) 1.65vh;
+  grid-template-areas: "clock clock" "city radar" "hours days" "sensors sensors" "source source";
+  padding: 1.25vmin 1.7vmin;
+  font-variant-numeric: tabular-nums;
+}
+.wall > * {
+  min-height: 0;
+  min-width: 0;
+}
+.wx-clock {
+  grid-area: clock;
+  display: flex;
+  align-items: center;
+  gap: 2vw;
+  justify-content: space-between;
+}
+.wx-clock .brand {
+  gap: 0.65vw;
+  font-size: 2.5vmin;
+}
+.wx-clock .brand svg {
+  width: 3.9vmin;
+  height: auto;
+}
+.wx-clock > span {
+  font-size: 1.72vmin;
+  color: var(--dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin-left: auto;
+}
+.wx-clock strong {
+  font-size: 4.7vmin;
+  letter-spacing: -0.05em;
+  line-height: 1;
+  font-weight: 600;
+}
+.wall .wx-current {
+  grid-area: city;
+  min-height: 0;
+  padding: 2.2vh 2vw 1.4vh;
+}
+.wall .wx-city h1 {
+  font-size: 3.05vmin;
+  gap: 0.55vw;
+}
+.wall .wx-city svg {
+  width: 2.5vmin;
+  height: auto;
+}
+.wall .wx-date,
+.wall .wx-stale {
+  font-size: 1.6vmin;
+  margin-top: 0.4vh;
+}
+.wall .wx-reading {
+  gap: 1.6vw;
+}
+.wall .wx-reading strong {
+  font-size: 9.1vmin;
+}
+.wall .wx-reading b {
+  font-size: 2.25vmin;
+}
+.wall .wx-reading span,
+.wall .wx-extremes {
+  font-size: 1.74vmin;
+  margin-top: 0.24vh;
+}
+.wall .wx-extremes svg {
+  width: 1.8vmin;
+  height: auto;
+}
+.wall .wx-outdoor {
+  min-height: 0;
+}
+.wall .wx-outdoor > .hw-sky {
+  height: 100%;
+  width: 24%;
+  max-height: 14vh;
+}
+.wall .wx-glass {
+  padding: 1.24vh 0;
+  margin-inline: -0.9vw;
+  border-radius: 1.3vmin;
+}
+.wall .wx-glass > div {
+  padding-inline: 1.05vw;
+}
+.wall .wx-glass span {
+  font-size: 1.45vmin;
+  gap: 0.45vw;
+}
+.wall .wx-glass b {
+  font-size: 2vmin;
+  margin-top: 0.32vh;
+}
+.wall .wx-glass svg,
+.wall .wx-map h2 svg,
+.wall .wx-clock svg {
+  height: auto;
+}
+.wall .wx-glass svg {
+  width: 1.7vmin;
+}
+.wall .wx-map {
+  grid-area: radar;
+}
+.wall .wx-map h2,
+.wall .wx-trend h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.55vw;
+  font-size: 1.94vmin;
+  letter-spacing: -0.018em;
+}
+.wall .wx-map h2 {
+  padding: 0.96vh 1.15vw;
+}
+.wall .wx-map h2 svg,
+.wall .wx-trend h2 svg {
+  color: var(--blue);
+  width: 2vmin;
+  height: auto;
+}
+.wall .wx-map h2 small {
+  font-size: 1.4vmin;
+}
+.wall .wx-trend {
+  grid-area: hours;
+  display: flex;
+  flex-direction: column;
+  padding: 1.15vh 1.13vw;
+}
+.wall .wx-bar {
+  position: absolute;
+}
+.wall .wx-graph {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.wall .wx-legend {
+  font-size: 1.35vmin;
+  min-height: 2.83vmin;
+  margin: 0 0 1vh;
+  justify-content: end;
+  gap: 1vw;
+}
+.wall .wx-legend span:last-child {
+  display: none;
+}
+.wall .wx-legend span:before {
+  width: 1.75vw;
+}
+.wall .wx-axis {
+  height: auto;
+  flex: 1;
+  margin-top: 0;
+  --top: 9.7vmin;
+  --bottom: 2.6vmin;
+}
+.wall .wx-axis > div {
+  gap: 0.15vh;
+}
+.wall .wx-axis .hw-sky {
+  height: 3.8vmin;
+  width: 3.8vmin;
+}
+.wall .wx-axis span,
+.wall .wx-axis small {
+  font-size: 1.52vmin;
+}
+.wall .wx-axis strong {
+  font-size: 1.78vmin;
+}
+.wall .wx-axis i b {
+  height: 0.81vmin;
+  width: 0.81vmin;
+}
+.wx-week {
+  grid-area: days;
+  display: grid;
+  grid-template-rows: repeat(5, 1fr);
+  padding: 0.75vh 1.4vw;
+}
+.wx-week > div {
+  display: grid;
+  grid-template-columns: 1fr 0.45fr 0.68fr 2fr;
+  gap: 0.8vw;
+  align-items: center;
+  font-size: 1.75vmin;
+}
+.wx-week > div + div {
+  border-top: 1px solid var(--line);
+}
+.wx-week .hw-sky {
+  width: 3.78vmin;
+  height: auto;
+}
+.wx-week > div > span {
+  color: var(--blue);
+}
+.wx-week .wx-band {
+  gap: 0.65vw;
+}
+.wx-week .wx-band > div,
+.wx-week .wx-band i {
+  height: 0.65vh;
+}
+.wx-tiles {
+  grid-area: sensors;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--gap);
+}
+.wx-tile {
+  min-height: 0;
+  padding: 1.2vh 0.85vw 0.9vh;
+  display: flex;
+  flex-direction: column;
+}
+.wx-tile > div > span {
+  font-size: min(1.7vmin, 1.26vw);
+  gap: 0.4vw;
+  white-space: nowrap;
+}
+.wx-tile > div > span svg {
+  width: 1.9vmin;
+  height: auto;
+}
+.wx-tile strong {
+  font-size: min(3.2vmin, 2.4vw);
+  margin-top: 0.43vh;
+}
+.wx-tile .plot {
+  height: auto;
+  flex: 1;
+  min-height: 0;
+}
+.wx-tile .plot > span {
+  font-size: 1.3vmin;
+  white-space: normal;
+  text-align: center;
+}
+.wx-tile .plot canvas {
+  position: absolute;
+  inset: 0;
+}
+.wall .wx-credits {
+  grid-area: source;
+  font-size: 1.3vmin;
+  white-space: nowrap;
+  line-height: 1;
+}
+.wx-unavailable {
+  grid-area: hours;
+  align-self: center;
+  text-align: center;
+  color: var(--dim);
+}
+@media (max-aspect-ratio: 7/5) {
+  .wall .wx-glass span {
+    font-size: 1.34vmin;
+  }
+  .wall .wx-glass svg {
+    display: none;
+  }
+  .wall .wx-glass b {
+    font-size: 1.85vmin;
+  }
+  .wall .wx-reading strong {
+    font-size: 8vmin;
+  }
+  .wall .wx-legend {
+    font-size: 1.23vmin;
+  }
+  .wx-week > div {
+    font-size: 1.55vmin;
+  }
+}
+@media (min-aspect-ratio: 2/1) {
+  .wall .wx-axis {
+    --top: 8.5vmin;
+  }
+  .wall .wx-legend {
+    display: none;
+  }
+  .wall .wx-bar {
+    position: static;
+  }
+  .wx-tile > div:first-child {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .wx-tile strong {
+    margin: 0;
+    font-size: 2.7vmin;
+  }
+}
+@media (max-aspect-ratio: 6/5) {
+  .app.wall {
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas: "clock clock" "city radar" "hours hours" "sensors sensors" "source source";
+    grid-template-rows: 5vh minmax(0, 30fr) minmax(0, 25fr) minmax(0, 45fr) 1.75vh;
+  }
+  .wall .wx-week {
+    display: none;
+  }
+  .wall .wx-tiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: 1fr 1fr;
+  }
+  .wall .wx-tile {
+    padding: 1.05vh 1.5vw 0.6vh;
+  }
+  .wall .wx-tile > div > span {
+    font-size: 1.85vmin;
+  }
+  .wall .wx-tile strong {
+    font-size: 3.2vmin;
+  }
+  .wall .wx-reading strong {
+    font-size: 7vw;
+  }
+  .wall .wx-reading b {
+    font-size: 2vw;
+  }
+  .wall .wx-city h1 {
+    font-size: 2.55vw;
+  }
+  .wall .wx-glass > div {
+    padding-inline: 0.43vw;
+    text-align: center;
+  }
+  .wall .wx-glass span {
+    justify-content: center;
+  }
+  .wall .wx-glass b {
+    font-size: 1.6vw;
+  }
+  .wall .wx-map h2 small {
+    display: none;
+  }
+  .wall .wx-axis {
+    --top: 8.8vmin;
+  }
+}
+@media (max-aspect-ratio: 4/5) {
+  .app.wall {
+    --gap: 1.75vmin;
+    --r: 2.6vmin;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 4.2vh minmax(0, 26fr) minmax(0, 25fr) minmax(0, 20fr) minmax(0, 29fr) 1.55vh;
+    grid-template-areas: "clock" "city" "radar" "hours" "sensors" "source";
+  }
+  .wall .wx-current {
+    padding: 1.15vh 3vw 0.95vh;
+  }
+  .wall .wx-clock .brand {
+    font-size: 3.5vw;
+  }
+  .wx-clock .brand svg {
+    width: 5.6vw;
+  }
+  .wx-clock > span {
+    font-size: 2.35vw;
+  }
+  .wx-clock strong {
+    font-size: 5.4vw;
+  }
+  .wall .wx-reading strong {
+    font-size: min(12vw, 7.9vh);
+  }
+  .wall .wx-reading b,
+  .wall .wx-city h1 {
+    font-size: min(3.8vw, 2.45vh);
+  }
+  .wall .wx-reading span,
+  .wall .wx-extremes,
+  .wall .wx-date,
+  .wall .wx-glass span,
+  .wall .wx-stale {
+    font-size: min(2.6vw, 1.57vh);
+  }
+  .wall .wx-glass b {
+    font-size: min(3.15vw, 1.9vh);
+  }
+  .wall .wx-glass {
+    padding: 0.73vh 0;
+  }
+  .wall .wx-map h2 {
+    padding: 0.72vh 2vw;
+  }
+  .wall .wx-map h2,
+  .wall .wx-trend h2 {
+    font-size: min(3vw, 2vh);
+  }
+  .wall .wx-map h2 svg,
+  .wall .wx-trend h2 svg {
+    width: 3vw;
+  }
+  .wall .wx-trend {
+    padding: 0.72vh 2vw;
+  }
+  .wall .wx-legend {
+    font-size: 2.1vw;
+    margin-bottom: 0.3vh;
+    min-height: 2.95vh;
+  }
+  .wall .wx-axis {
+    --top: 7.7vh;
+    --bottom: 2.1vh;
+  }
+  .wall .wx-axis .hw-sky {
+    width: 3vh;
+    height: 3vh;
+  }
+  .wall .wx-axis span,
+  .wall .wx-axis small {
+    font-size: 1.4vh;
+  }
+  .wall .wx-axis strong {
+    font-size: 1.6vh;
+  }
+  .wall .wx-credits {
+    font-size: 1.96vw;
+  }
+  .wall .wx-credits span:last-child {
+    display: none;
+  }
+  .wall .wx-tile > div > span {
+    font-size: min(2.65vw, 1.6vh);
+  }
+  .wall .wx-tile strong {
+    font-size: min(4vw, 2.2vh);
+    margin: 0;
+  }
+  .wall .wx-tile > div > span svg {
+    width: 2.8vw;
+  }
+}
+@media (max-height: 500px) {
+  .wall .wx-map h2 {
+    display: none;
+  }
+  .wall .wx-map {
+    grid-template-rows: 1fr;
+  }
+  .wall .wx-tile {
+    justify-content: center;
+  }
+  .wall .wx-tile > div:first-child {
+    display: block;
+  }
+  .wall .wx-tile strong {
+    font-size: 3vmin;
+  }
+}

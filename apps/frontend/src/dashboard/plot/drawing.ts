@@ -2,6 +2,7 @@ import { time } from "../metrics";
 import type { Frame, Sample, Segment } from "./series";
 import { project } from "./series";
 import { plotStyle as style, type Ink } from "./style";
+import { thresholdColor, type ChartThreshold } from "../thresholds";
 
 type Context = CanvasRenderingContext2D;
 export type Domain = readonly [number, number];
@@ -9,21 +10,59 @@ export type Domain = readonly [number, number];
 const dates = new Intl.DateTimeFormat("fr-FR", { day: "2-digit", month: "2-digit" });
 const years = new Intl.DateTimeFormat("fr-FR", { day: "2-digit", month: "2-digit", year: "2-digit" });
 
-export function geometry(w: number, h: number, big: boolean, domain: Domain, frame: Frame) {
+export function geometry(
+  w: number,
+  h: number,
+  big: boolean,
+  domain: Domain,
+  frame: Frame,
+  threshold = false,
+) {
   const variant = big ? style.detail : style.compact;
   const left = big ? 58 : style.edge,
     right = w - style.edge,
     width = right - left;
-  const top = style.edge + 1,
-    bottom = h - style.bottom,
+  const spark = !big && (w < 148 || h < 75);
+  const top = spark ? (threshold ? 11 : 6) : threshold ? 25 : style.edge + 1,
+    bottom = h - (spark ? 6 : style.bottom),
     height = bottom - top;
   const x = (t: number) => left + project(t, frame, width);
   const y = (v: number) => bottom - (height * (v - domain[0])) / (domain[1] - domain[0]);
-  return { left, right, top, bottom, width, height, x, y, variant, big, frame, domain };
+  return { left, right, top, bottom, width, height, x, y, variant, big, spark, frame, domain };
 }
 export type Layout = ReturnType<typeof geometry>;
 
-export function axes(ctx: Context, g: Layout, ink: Ink, binary: boolean, decimals: number) {
+// Le trait est tracé sous la mesure, à la même ordonnée et avec la même
+// interpolation de l'échelle. Il ne fait jamais partie de la série.
+export function thresholdLine(ctx: Context, g: Layout, limit: ChartThreshold, light: boolean) {
+  const y = g.y(limit.value);
+  if (y < g.top || y > g.bottom) return;
+  const { state } = limit;
+  const ink = thresholdColor(state, light);
+  ctx.save();
+  const gradient = ctx.createLinearGradient(0, g.top, 0, y);
+  gradient.addColorStop(0, ink + (state === "high" ? "25" : "14"));
+  gradient.addColorStop(1, ink + "08");
+  ctx.fillStyle = gradient;
+  ctx.fillRect(g.left, g.top, g.width, y - g.top);
+  ctx.strokeStyle = ink;
+  ctx.lineWidth = g.spark ? 1 : 1.35;
+  ctx.setLineDash(g.spark ? [3, 3] : [6, 4]);
+  ctx.beginPath();
+  ctx.moveTo(g.left, y);
+  ctx.lineTo(g.right, y);
+  ctx.stroke();
+  if (g.big) {
+    ctx.fillStyle = ink;
+    ctx.font = '600 11px "Inter Variable", Arial, sans-serif';
+    ctx.textAlign = "right";
+    ctx.textBaseline = "middle";
+    ctx.fillText(String(limit.value).replace(".", ","), g.left - 10, y, g.left - 11);
+  }
+  ctx.restore();
+}
+
+export function axes(ctx: Context, g: Layout, ink: Ink, binary: boolean, decimals: number, limit?: number) {
   const { left, right, top, bottom, width, height, variant, frame, domain } = g;
   ctx.save();
   ctx.strokeStyle = ink.grid;
@@ -39,8 +78,11 @@ export function axes(ctx: Context, g: Layout, ink: Ink, binary: boolean, decimal
     Math.max(0, Math.ceil(-Math.log10((domain[1] - domain[0]) / n)) + 1),
   );
   ctx.beginPath();
+  const line = limit === undefined ? undefined : g.y(limit);
   for (let i = 0; i <= n; i++) {
     const y = top + (height * i) / n;
+    if (line !== undefined && line >= top && line <= bottom && Math.abs(line - y) < (g.big ? 14 : 3))
+      continue;
     ctx.moveTo(left, y);
     ctx.lineTo(right, y);
     if (g.big) {
@@ -50,6 +92,10 @@ export function axes(ctx: Context, g: Layout, ink: Ink, binary: boolean, decimal
     }
   }
   ctx.stroke();
+  if (g.spark) {
+    ctx.restore();
+    return;
+  }
   const dated = frame.span > 86400000;
   const spacing = dated ? Math.max(125, variant.tickSpacing) : variant.tickSpacing;
   const ticks = Math.min(4, Math.max(2, Math.floor(width / spacing) + 1));
